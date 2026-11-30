@@ -20,13 +20,20 @@ export function totalItemPower(data: GatheringData, tool: Tool, oil: Oil | undef
 
 /** GDAT-7: damage per hit, with the multiplier applied after the formula. */
 export function damagePerHit(data: GatheringData, totalIp: number, multiplierPct: number): number {
-  return formulaOf(data).damage(totalIp, data.formula.params) * (1 + multiplierPct / 100);
+  // (100 + m) / 100 rather than 1 + m / 100: 20 × 1.13 is 22.599999999999998, but
+  // 20 × 113 / 100 is exactly 22.6.
+  return (formulaOf(data).damage(totalIp, data.formula.params) * (100 + multiplierPct)) / 100;
 }
+
+/** How far past a whole number a quotient may land through floating-point error and
+ * still count as that number. Real hit counts are far below 10⁶, so a true
+ * fraction is never this close to an integer. */
+const ROUNDING_SLACK = 1e-9;
 
 /** GDAT-7: ⌈HP / damage⌉, or null when the damage can't break the node. */
 export function hitsToBreak(hp: number, damage: number): number | null {
   if (!(damage > 0)) return null;
-  return Math.ceil(hp / damage);
+  return Math.max(1, Math.ceil(hp / damage - ROUNDING_SLACK));
 }
 
 export interface BuffEffects {

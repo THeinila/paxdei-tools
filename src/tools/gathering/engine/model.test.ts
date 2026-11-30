@@ -43,6 +43,14 @@ describe("GDAT-7 hits to break", () => {
     expect(hitsToBreak(120, -3)).toBeNull();
   });
 
+  it("GDAT-7: an exact division isn't rounded up by floating-point error", () => {
+    // Damage 20 × 1.13 is exactly 22.6, and 113 / 22.6 is exactly 5 hits.
+    const on = withMultiplier();
+    expect(hitsToBreak(113, damagePerHit(on, 200, 13))).toBe(5);
+    expect(hitsToBreak(0.3, 0.1)).toBe(3); // 0.3 / 0.1 = 2.9999999999999996
+    expect(hitsToBreak(0.7, 0.1)).toBe(7); // 0.7 / 0.1 = 6.999999999999999
+  });
+
   it("GDAT-7: the damage multiplier applies after the formula", () => {
     expect(damagePerHit(data, 200, 50)).toBeCloseTo(30);
     expect(damagePerHit(data, 200, 0)).toBeCloseTo(20);
