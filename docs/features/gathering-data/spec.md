@@ -1,9 +1,9 @@
 # Gathering data and damage formula
-Key: GDAT · Status: Draft · Owner: — · Updated: 2026-11-29
+Key: GDAT · Status: Draft · Owner: — · Updated: 2026-11-30
 
 ## Story
 As a maintainer, I want the tool, oil and node values and the damage formula kept in one
-validated, hand-curated file, so that real values can replace estimates without code
+validated, hand-curated file, so that real values can replace placeholders without code
 changes.
 
 ## Context
@@ -18,19 +18,31 @@ changes.
   - **profession**: `mining` or `woodcutting`.
   - **tool**: a pickaxe (mining) or chopping axe (woodcutting), identified by its dataset item
     id.
-  - **oil**: an enchanting consumable that adds Item Power to a tool.
+  - **oil**: an enchanting consumable that adds Item Power to a tool. A tool carries one oil
+    at most; oils don't stack.
   - **node**: a gatherable thing with HP and hardness: an ore vein, a stone, a tree.
-  - **Item Power (IP)**: the tool's base Item Power plus its oil's bonus plus any bonus Item
-    Power the player enters (GATH).
-  - **formula**: a pure function from (tool, IP, skill, bonuses) to damage per hit, picked by
-    id in the data file.
+  - **effective skill**: the player's skill level plus their skill buff (GATH-10).
+  - **skill IP**: the Item Power that effective skill adds, from the formula.
+  - **total IP**: tool Item Power + oil Item Power + skill IP.
+  - **damage multiplier**: a planned buff (next game patch, values unknown) that multiplies
+    damage per hit. It's off until `meta.features.damageMultiplier` is `true`.
+  - **formula**: the pair of pure functions `skillItemPower(effectiveSkill, params)` and
+    `damage(totalIP, params)`, picked by id in the data file.
   - **provenance**: where a value came from: `in-game`, `datamined`, `community` or
-    `estimate`.
+    `placeholder`.
 
 ## Scope
-In: the shape of `data/gathering.json`, validating it, provenance, the formula registry, and
-the formula's contract.
+In: the shape of `data/gathering.json`, validating it, provenance, the formula registry, the
+formula's contract, and the placeholder values the first release ships with.
 Out: the UI (GATH), and fetching values automatically (epic, out of scope).
+
+## Facts settled by the owner (2026-11-30)
+- Damage per hit is **constant** for a given total IP. There are no random rolls or crits,
+  so hits to break is one number.
+- Today's buffs **raise skill level**, and skill raises Item Power. A **damage-multiplier**
+  buff is planned for the next patch, with unknown values. Both are modelled.
+- Oils **don't stack**.
+- A tool is **unusable** below its min skill.
 
 ## Acceptance criteria
 
@@ -38,15 +50,16 @@ Out: the UI (GATH), and fetching values automatically (epic, out of scope).
 Given `data/gathering.json`,
 When it's loaded,
 Then it has:
-- `meta`: `updated` (ISO date), `gameVersion` (string) and `maxSkill` (positive integer);
+- `meta`: `updated` (ISO date), `gameVersion` (string), `maxSkill` (positive integer),
+  `ipCap` (positive integer) and `features.damageMultiplier` (boolean);
 - `formula`: `id` (string) and `params` (an object of numbers);
-- `tools[]`: `id`, `name`, `profession`, `tier`, `quality`, `itemPower`, `hardness`,
-  `minSkill` and optional per-tool `params` (an object of numbers);
-- `oils[]`: `id`, `name` and `itemPower`;
+- `tools[]`: `id`, `name`, `iconPath`, `profession`, `tier`, `quality`
+  (`common` | `uncommon` | `rare`), `itemPower`, `hardness` and `minSkill`;
+- `oils[]`: `id`, `name`, `iconPath`, `tier` and `itemPower`;
 - `nodes[]`: `id`, `name`, `profession`, `hardness` and `hp` (> 0).
 
-A file that breaks any of these fails validation with a message naming the entry and the
-field.
+Numbers are finite and ≥ 0. A file that breaks any of these fails validation with a message
+naming the entry and the field.
 
 ### GDAT-2: Ids are unique, and tool and oil ids exist in the item dataset
 Given the data file and `data/dataset.json`,
@@ -55,38 +68,43 @@ Then every tool, oil and node id is unique within its list. Every tool id is an 
 dataset whose category is `tools/mining` or `tools/woodcutting`, matching its profession.
 Every oil id is a dataset item in `materials/enchanting`.
 
-### GDAT-3: Every number carries its provenance
+### GDAT-3: Every value carries its provenance
 Given any tool, oil or node entry, and the formula,
 When it's validated,
-Then it has a `source` that is one of `in-game`, `datamined`, `community` or `estimate`, and
-an optional `note`. A missing or unknown `source` fails validation.
+Then it has a `source` that is one of `in-game`, `datamined`, `community` or `placeholder`,
+and an optional `note`. A missing or unknown `source` fails validation.
 
 ### GDAT-4: The formula is chosen by id from a registry
 Given `formula.id` names a formula in the registry,
-When damage is computed,
-Then that formula's function is called with the tool, IP, skill, bonus damage % and the merged
-params (`formula.params`, overridden by `tool.params`). An id not in the registry fails
-validation with "unknown formula <id>".
+When skill IP or damage is computed,
+Then that formula's `skillItemPower` and `damage` are called with `formula.params`. An id not
+in the registry fails validation with "unknown formula <id>".
 
-### GDAT-5: Damage never falls as IP or skill rises
-Given the file's formula and any tool in it,
-When damage is sampled at every IP from 0 to the IP cap in steps of 1, and at every skill
-from 0 to `meta.maxSkill`,
-Then damage per hit never decreases as IP rises (skill fixed), or as skill rises (IP
-fixed). The ladder search (GATH) depends on this.
+### GDAT-5: Damage and skill IP never fall as their input rises
+Given the file's formula,
+When `damage` is sampled at every total IP from 0 to `meta.ipCap`, and `skillItemPower` at
+every effective skill from 0 to 2 × `meta.maxSkill`,
+Then neither ever decreases as its input rises, and `damage(0)` ≥ 0. The ladder search (GATH)
+depends on this.
 
-### GDAT-6: Hits to break is the HP divided by damage, rounded up
-Given a node with HP h and a damage per hit d,
+### GDAT-6: Total IP is tool + oil + skill IP
+Given a tool, an optional oil and an effective skill s,
+When total IP is computed,
+Then it equals `tool.itemPower` + (`oil.itemPower`, or 0 with no oil) +
+`skillItemPower(s)`.
+
+### GDAT-7: Hits to break is HP over damage, rounded up, after the multiplier
+Given a node with HP h, a total IP p and a damage multiplier m % (0 when the feature is off),
 When hits are computed,
-Then hits = ⌈h / d⌉ for d > 0. When d ≤ 0, the node is "can't break" rather than a number
-or Infinity.
+Then d = `damage(p)` × (1 + m / 100), and hits = ⌈h / d⌉ for d > 0. When d ≤ 0, the node is
+"can't break" rather than a number or Infinity.
 
-### GDAT-7: A placeholder formula ships until the real one is supplied
-Given no verified formula yet,
+### GDAT-8: The first release ships placeholder values, marked as placeholders
+Given no verified formula or node values yet,
 When the file is built,
-Then `formula.id` is `placeholder-linear`: damage = `base` + `perItemPower` × IP +
-`perSkill` × skill, times (1 + bonus damage % / 100), with its params marked
-`source: "estimate"`. The UI shows the estimate banner (GATH-11).
+Then it holds the values in "Placeholder values" below. The formula params, every node, and
+every tool value not backed by a source are `source: "placeholder"`, and
+`meta.features.damageMultiplier` is `false`.
 
 ## Non-functional requirements
 
@@ -99,17 +117,79 @@ for comparison).
 `npm run data` doesn't touch `data/gathering.json`. Editing values needs no code change
 ([ADR 0016](../../adr/0016-keep-gathering-values-in-a-hand-curated-module-separate-from.md)).
 
+## Placeholder values
+> **These are placeholders, not game data.** They exist so development and tests can go
+> ahead, and the owner is researching the real values. Rows marked *community* match a public
+> source ([research](../../research/gathering-mechanics.md)) but are still unverified. Every
+> other number is a guess, and is stored with `source: "placeholder"`.
+
+**meta:** `maxSkill` 50, `ipCap` 2000, `features.damageMultiplier` false.
+
+**Formula `placeholder-linear`** (all params placeholder):
+- `skillItemPower(s)` = ⌊`ipPerSkill` × s⌋, with `ipPerSkill` = 2. So skill 50 adds +100,
+  which matches the Q&A's "+100 for relevant skill".
+- `damage(p)` = min(`maxDamage`, `baseDamage` + `damagePerIp` × p), with `baseDamage` = 6,
+  `damagePerIp` = 0.04 and `maxDamage` = 42. That maps the tooltip's "6 – 42" range onto IP
+  0 – 900. One player saw +2 damage from an oil, which fits 0.04 × 50.
+
+**Tools:** the same pattern for pickaxes (`wieldable_tool_mining_pickaxe_t<n>_<q>`) and
+chopping axes (`wieldable_tool_woodcutting_axe_t<n>_<q>`), with names from the dataset.
+
+| Tier | Quality | Pickaxe / Axe | Item Power | Hardness | Min skill |
+|---|---|---|---|---|---|
+| 0 | common | Stone Pickaxe / Gneiss Stone Axe | 30 *community* | 0 | 0 |
+| 1 | common | Bronze … | 100 | 1 | 0 |
+| 1 | uncommon | Polished Bronze … | 200 | 1 | 0 |
+| 1 | rare | Honed Bronze … | 300 | 1 | 0 |
+| 2 | common | Iron … | 200 *community* | 2 *community* | 10 *community* |
+| 2 | uncommon | Tempered Iron … | 300 | 2 | 10 |
+| 2 | rare | Honed Iron … | 400 *community* | 2 | 10 *community* |
+| 3 | common | Wrought Iron … | 300 | 3 *community* | 20 |
+| 3 | uncommon | Tempered Wrought Iron … | 400 | 3 | 20 |
+| 3 | rare | Honed Wrought Iron … | 500 *community* | 3 *community* | 20 |
+| 4 | common | Steel … | 400 *community* | 4 *community* | 30 *community* |
+| 4 | uncommon | Tempered Steel … | 500 | 4 | 30 |
+| 4 | rare | Honed Steel … | 600 *community* | 4 | 30 |
+
+**Oils** (Item Power from gaming.tools, *community*): Sanctified Oil +50, II +75, III +100,
+IV +125 (`item_enchanting_consumable_tier_1…4`).
+
+**Nodes** (every value placeholder; names follow dataset materials, and ids are our own):
+
+| Profession | Node id | Name | Hardness | HP |
+|---|---|---|---|---|
+| mining | `node_rock_limestone` | Limestone | 0 | 80 |
+| mining | `node_rock_granite` | Granite | 1 | 120 |
+| mining | `node_ore_copper` | Copper Ore | 1 | 120 |
+| mining | `node_ore_tin` | Tin Ore | 1 | 120 |
+| mining | `node_ore_iron_impure` | Impure Iron Ore | 1 | 150 |
+| mining | `node_ore_iron` | Iron Ore | 2 | 200 |
+| mining | `node_ore_silver` | Silver Ore | 3 | 260 |
+| mining | `node_ore_iron_pure` | Pure Iron Ore | 3 | 280 |
+| mining | `node_ore_gold` | Aurum Ore | 4 | 350 |
+| woodcutting | `node_tree_birch` | Birch | 0 | 100 |
+| woodcutting | `node_tree_beech` | Beech | 1 | 160 |
+| woodcutting | `node_tree_oak` | Oak | 2 | 240 |
+| woodcutting | `node_tree_hawthorn` | Hawthorn | 3 | 320 |
+| woodcutting | `node_tree_yew` | Yew | 4 | 420 |
+
+As a check, Iron Ore at skill 24 (+48 IP) with an Iron Pickaxe has total IP 248, damage
+15.92 and **13 hits**. With a Honed Iron Pickaxe + Oil IV it has total IP 573,
+damage 28.92 and **7 hits**.
+
 ## Open questions
-- **The real formula.** The owner will supply it. It becomes a new registry entry and a new
-  `formula.id`, and the placeholder stays as a fallback. Does damage per hit vary randomly?
-  If it does, GDAT-6 needs a "guaranteed hits" (from minimum damage) and an "expected hits"
-  definition.
-- **IP cap** for the GDAT-5 sampling and the GATH-3 search: default 2000 unless the game has
-  a known ceiling.
+- **The real formula:** how effective skill turns into IP, and IP into damage. It becomes a new
+  registry entry and `formula.id`, and `placeholder-linear` stays as a fallback.
+- **The multiplier's form:** GDAT-7 assumes a percentage applied after `damage()`. If the
+  patch makes it additive, or applies it before a damage cap, GDAT-7 changes.
+- **Skill IP beyond the cap:** can buffs push effective skill past `maxSkill`, and does that
+  add IP? GDAT-5 samples up to 2 × `maxSkill` so either answer is safe.
 - **Node icons:** nodes aren't items in the dataset, so they have no icons. Text-only for
-  now?
-- **Tool tiers 0–4 × 3 qualities** gives 15 tools per profession. Should Stone (t0) tools be
-  in the data, or are they never worth listing?
+  now.
 
 ## Changelog
 - 2026-11-29 — created (draft, from the UX decisions of 2026-11-29)
+- 2026-11-30 — owner's answers: constant damage from IP; buffs raise skill → IP; planned
+  damage multiplier behind a feature flag; oils don't stack; tools are unusable below min
+  skill. Formula split into `skillItemPower` and `damage` (GDAT-4, -5, -6, -7). The `estimate`
+  provenance was renamed `placeholder`, and the placeholder value tables were added (GDAT-8).

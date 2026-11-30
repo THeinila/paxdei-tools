@@ -1,5 +1,5 @@
 # Gathering mechanics: what is known
-Updated: 2026-11-29 · For: [gathering epic](../epics/gathering/epic.md)
+Updated: 2026-11-30 · For: [gathering epic](../epics/gathering/epic.md)
 
 This note gathers what public sources say about mining and woodcutting damage in Pax Dei,
 as input to the Gathering Optimizer. **No source gives node HP or an exact damage formula.**
@@ -72,7 +72,15 @@ One player reports that enchanting a pickaxe raised its mining damage from 19 to
 ([もりりん, About Enchanting](https://note.com/hot_llama6960/n/n6c7995832368?hl=en)). That
 supports damage being a function of Item Power. The report doesn't say which oil was used.
 
-## 4. Unknowns the optimizer is designed around
+## 4. Settled by the owner (2026-11-30)
+- Damage per hit is **constant** for a given Item Power. There's no random roll, so hits to
+  break is one number.
+- Today's buffs **raise skill level**, and skill raises Item Power. A damage-multiplier buff
+  is planned for the next patch, with unknown values.
+- Oils **don't stack**.
+- A tool is **unusable** below its min skill.
+
+## 5. Still unknown (placeholders ship until these are researched)
 
 1. **The damage formula:** how Item Power, skill and tool scaling combine into damage per hit.
    One unverified forum quote of an old wiki gives "mining ability = skill × 1.5 + hardness +
@@ -80,12 +88,11 @@ supports damage being a function of Item Power. The report doesn't say which oil
    ([Steam discussion](https://steamcommunity.com/app/1995520/discussions/0/4625854155552990420)).
    It predates the hardness / damage split and is probably stale.
 2. **Node HP and hardness** for each ore, stone and tree type.
-3. **Whether damage per hit varies randomly.** If it does, "hits to break" is a
-   distribution, not a number.
-4. **Whether oils stack.** Can a tool carry one oil, or several?
-5. **What min skill does.** Is a tool below its min skill unusable, or just weaker?
-6. **Other bonuses:** blessings, food and set effects. Do they add Item Power or damage?
+3. **How much IP each skill level adds,** and how much each skill buff adds.
+4. **The planned damage multiplier's** size and form.
+
+The placeholder values are tabled in the [gathering-data spec](../features/gathering-data/spec.md#placeholder-values).
 
 The design ([ADR 0017](../adr/0017-put-the-damage-formula-behind-one-pure-function-chosen-by-th.md))
-keeps every one of these in the data file or in one formula function. Answering them
+keeps every unknown in the data file or in the formula's two functions. Answering them
 changes data and one function, not the UI or the ladder engine.

@@ -1,5 +1,5 @@
 # Epic: Gathering Optimizer
-Status: Draft · Updated: 2026-11-29
+Status: Draft · Updated: 2026-11-30
 
 ## Goal
 A second tool in the suite, next to the Crafting Planner on the landing page. For a mining
@@ -20,7 +20,7 @@ values.
 ## Features
 
 ### 1. gathering-data · Key: GDAT
-Story: As a maintainer, I want the tool, oil and node values and the damage formula kept in one validated, hand-curated file, so that real values can replace estimates without code changes.
+Story: As a maintainer, I want the tool, oil and node values and the damage formula kept in one validated, hand-curated file, so that real values can replace placeholders without code changes.
 Depends on: —
 Spec: [gathering-data](../../features/gathering-data/spec.md)
 
@@ -46,7 +46,7 @@ This is the "tool-first" view that was set aside, kept as a candidate.
 - Saving or sharing inputs on the server ([ADR 0018](../../adr/0018-keep-gathering-optimizer-inputs-in-the-browser-only.md)).
 
 ## Open questions
-- The game-mechanics unknowns in [research §4](../../research/gathering-mechanics.md). The
-  owner will supply the formula and values.
-- Name: "Gathering Optimizer" or something more player-facing, such as "Tool Picker" or
-  "Hits Calculator"?
+- The real formula and node values ([research §5](../../research/gathering-mechanics.md)). The owner is
+  researching them. Until then, the first release ships the placeholder values in
+  [GDAT](../../features/gathering-data/spec.md#placeholder-values), marked as placeholders in the data and the UI.
+- Settled on 2026-11-30: the name stays "Gathering Optimizer".

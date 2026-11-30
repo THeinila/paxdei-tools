@@ -7,27 +7,39 @@ owner will supply it later, and it may change with game patches. The ladder (GAT
 answer an inverse question: the lowest IP that breaks a node in n hits. Specs: GDAT, GATH.
 
 ## Decision
-Damage is computed by one pure function,
-`damage({ tool, itemPower, skill, bonusDamagePct, params }) → number`, looked up by id in a
-registry in `src/tools/gathering/engine/formulas.ts`. `data/gathering.json` chooses the id
-and supplies its numeric `params`, which a tool's own `params` can override (GDAT-4).
-- Everything else is formula-agnostic: hits = ⌈HP / damage⌉ (GDAT-6), and the ladder finds
-  threshold IPs by **binary search** over whole IPs in [0, cap] (GATH-3).
-- The search requires damage to be non-decreasing in IP and skill. GDAT-5 checks this for
-  the shipped formula and every tool, so a formula that breaks it fails a test instead of
-  silently giving wrong thresholds.
-- Until the real formula arrives, a `placeholder-linear` formula with `estimate` params ships,
-  and the page says so (GDAT-7, GATH-11).
+The game model, as the owner confirmed on 2026-11-30, is this: damage per hit is a
+deterministic function of total Item Power. Skill (raised by today's buffs) adds Item Power,
+and a planned damage-multiplier buff scales damage. So a formula is two pure functions,
+looked up by id in a registry in `src/tools/gathering/engine/formulas.ts`:
+- `skillItemPower(effectiveSkill, params) → number`
+- `damage(totalItemPower, params) → number`
+
+`data/gathering.json` chooses the id and supplies its numeric `params` (GDAT-4).
+- Everything else is formula-agnostic. Total IP = tool + oil + skill IP (GDAT-6). Hits =
+  ⌈HP / (damage × (1 + multiplier %/100))⌉ (GDAT-7). The ladder finds threshold IPs by
+  **binary search** over whole IPs in [0, `ipCap`] (GATH-3).
+- Damage depends on total IP alone, so a node's threshold for n hits is the same for every
+  tool. The ladder computes each threshold once per node, and tools only decide which combos
+  reach it.
+- The search requires `damage` and `skillItemPower` to be non-decreasing. GDAT-5 checks this
+  for the shipped formula, so a formula that breaks it fails a test instead of silently
+  giving wrong thresholds.
+- The multiplier is applied by the engine, outside the formula, and sits behind
+  `meta.features.damageMultiplier` until the patch ships (GDAT-7, GATH-15).
+- Until the real formula arrives, a `placeholder-linear` formula with `placeholder` params
+  ships, and the page says so (GDAT-8, GATH-11).
 
 ## Consequences
-- The supplied formula is one new function plus a data edit. The ladder, the UI and their
-  tests don't change. Formula tests can pin in-game observations ("Iron Pickaxe, skill 20,
-  Oil I → 21 damage").
-- The search costs about 12 formula calls per (tool, hit count) at a cap of 2000. A node
-  with 15 tools and about 20 hit counts is about 3,600 calls: negligible.
-- A formula with random damage doesn't fit `→ number`. If the game has it, the signature
-  becomes `→ { min, max }`, and GDAT-6 and GATH-5 gain a guaranteed and an expected
-  definition. That's a change to this ADR.
+- The supplied formula is one new registry entry plus a data edit. The ladder, the UI and
+  their tests don't change. Formula tests can pin in-game observations ("Iron Pickaxe, skill
+  20, Oil I → 21 damage").
+- The search costs about 12 `damage` calls per hit count at a cap of 2000, per node, not per
+  tool: negligible.
+- If the patch's multiplier turns out to be additive, or applies before a damage cap, the
+  multiplier moves inside `damage` as a parameter. That's a change to this ADR and GDAT-7.
+- A per-tool modifier (for example the tooltip's "SkillScaling") would need per-tool params,
+  and thresholds would become per tool. The search handles that at about 15× the calls, still
+  negligible.
 
 ## Alternatives considered
 - Solve each formula's inverse analytically — rejected. It needs new inverse algebra for every

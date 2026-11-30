@@ -16,7 +16,7 @@ hand-edited (scripts/README). It's also about 1.5 MB, and only planner routes ma
 The gathering values live in `data/gathering.json`, a small hand-edited file that is
 committed and reviewed like code.
 - The pipeline never reads or writes it. Every value carries its `source` (`in-game`,
-  `datamined`, `community`, `estimate`) and an optional `note` (GDAT-3).
+  `datamined`, `community`, `placeholder`) and an optional `note` (GDAT-3).
 - The file copies each tool's and oil's display name and dataset `iconPath`, so the optimizer
   never loads the item dataset at runtime (GATH-N1). Icons are served from `/icons/` by the
   same `localIconName()`. Tools and oils are dataset items, so `fetch:icons` already downloads
