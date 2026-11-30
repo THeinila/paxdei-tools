@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { build, type Plugin } from "vite";
+import gathering from "../data/gathering.json" with { type: "json" };
 
 interface Chunk {
   file: string;
@@ -84,10 +85,12 @@ describe("production bundle", () => {
     expect(route.has("data/dataset.json")).toBe(false);
     expect(manifest[key]!.dynamicImports ?? []).not.toContain("data/dataset.json");
     const read = (k: string) => readFileSync(join(dir, manifest[k]!.file), "utf8");
-    expect(read(key)).toContain("placeholder-linear"); // data/gathering.json rides in the route chunk
+    // A string only the data file has (not the code), to find where data/gathering.json landed.
+    const marker = gathering.nodes[0]!.id;
+    expect(read(key)).toContain(marker); // it rides in the route chunk
     const landing = staticClosure(manifest, "index.html");
     expect(landing.has(key)).toBe(false);
-    for (const k of landing) expect(read(k), k).not.toContain("placeholder-linear");
+    for (const k of landing) expect(read(k), k).not.toContain(marker);
   });
 
   it("SRV-N2: a code-only change keeps the dataset chunk's file name", () => {
