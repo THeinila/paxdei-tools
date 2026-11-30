@@ -114,8 +114,7 @@ Then d = `damage(p)` × (1 + m / 100), and hits = ⌈h / d⌉ for d > 0. When d 
 Given no verified formula or node values yet,
 When the file is built,
 Then it holds the values in "Placeholder values" below. The formula params, every node and
-buff, and
-every tool value not backed by a source are `source: "placeholder"`, and
+buff, and every tool value not backed by a source are `source: "placeholder"`, and
 `meta.features.damageMultiplier` is `false`.
 
 ### GDAT-9: Selected buffs add up into effective skill and the multiplier
