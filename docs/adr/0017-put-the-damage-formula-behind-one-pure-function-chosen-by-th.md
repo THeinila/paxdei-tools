@@ -1,5 +1,5 @@
 # 0017. Put the damage formula behind one pure function chosen by the data file
-Status: Proposed · Date: 2026-11-29
+Status: Accepted · Date: 2026-11-30
 
 ## Context
 How Item Power, skill, tool scaling and buffs combine into damage per hit isn't public. The

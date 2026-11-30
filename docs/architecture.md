@@ -199,6 +199,9 @@ were accepted on 2026-11-03.
 | [0013](adr/0013-let-the-disk-guard-fail-open.md) | Let the disk guard fail open | Accepted |
 | [0014](adr/0014-compile-the-server-ahead-of-time-and-deploy-atomically.md) | Compile the server ahead of time and deploy atomically | Accepted |
 | [0015](adr/0015-keep-a-toolkit-version-and-a-per-tool-version.md) | Keep a toolkit version and a per-tool version | Accepted |
+| [0016](adr/0016-keep-gathering-values-in-a-hand-curated-module-separate-from.md) | Keep gathering values in a hand-curated module, separate from the dataset | Accepted |
+| [0017](adr/0017-put-the-damage-formula-behind-one-pure-function-chosen-by-th.md) | Put the damage formula behind one pure function chosen by the data file | Accepted |
+| [0018](adr/0018-keep-gathering-optimizer-inputs-in-the-browser-only.md) | Keep Gathering Optimizer inputs in the browser only | Accepted |
 
 ## 6. Quality goals
 

@@ -1,5 +1,5 @@
 # Gathering Optimizer: node ladder
-Key: GATH · Status: Draft · Owner: — · Updated: 2026-11-30
+Key: GATH · Status: Approved · Owner: — · Updated: 2026-11-30
 
 ## Story
 As a player, I want to pick a node and see the fewest hits I can break it in and the
@@ -212,3 +212,4 @@ The combo name wraps under the hit count when it has to.
   fields were replaced by named buff pickers, one per slot (GATH-10, -13, -15, new GATH-16).
 - 2026-11-30 — the skill cap is 40 and buffs go past it (GATH-10). A custom +N skill field was
   added (GATH-13, -16). The example ladder was recomputed with `ipPerSkill` 2.5.
+- 2026-11-30 — approved. Implementation starts with the placeholder values; real values come later.

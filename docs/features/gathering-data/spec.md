@@ -1,5 +1,5 @@
 # Gathering data and damage formula
-Key: GDAT · Status: Draft · Owner: — · Updated: 2026-11-30
+Key: GDAT · Status: Approved · Owner: — · Updated: 2026-11-30
 
 ## Story
 As a maintainer, I want the tool, oil and node values and the damage formula kept in one
@@ -239,3 +239,4 @@ damage 33.4 and **6 hits**.
 - 2026-11-30 — the skill cap is 40, and buffs go past it (GDAT-9, `maxSkill` 40, `ipPerSkill`
   2.5). A custom +N bonus joins GDAT-9. The invented buffs were replaced by the confirmed +1
   buff and the planned multiplier buff, and the worked check was recomputed.
+- 2026-11-30 — approved. Implementation starts with the placeholder values; real values come later.

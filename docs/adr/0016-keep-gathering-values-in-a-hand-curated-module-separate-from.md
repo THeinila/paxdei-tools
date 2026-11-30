@@ -1,5 +1,5 @@
 # 0016. Keep gathering values in a hand-curated module, separate from the dataset
-Status: Proposed · Date: 2026-11-29
+Status: Accepted · Date: 2026-11-30
 
 ## Context
 The Gathering Optimizer needs, for each tool, its Item Power, hardness, min skill and formula

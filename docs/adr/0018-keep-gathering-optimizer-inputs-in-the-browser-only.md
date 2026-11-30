@@ -1,5 +1,5 @@
 # 0018. Keep Gathering Optimizer inputs in the browser only
-Status: Proposed · Date: 2026-11-29
+Status: Accepted · Date: 2026-11-30
 
 ## Context
 The optimizer's inputs are profession, node, skill per profession, bonus IP, bonus damage %
