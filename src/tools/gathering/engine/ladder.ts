@@ -107,7 +107,9 @@ export function buildLadder(input: LadderInput): Ladder {
       combos.push({ tool, oil, ip, hits, parts: { tool: tool.itemPower, oil: oil?.itemPower ?? 0, skill: skillIp } });
     }
   }
-  if (combos.length === 0) return whyNone(input, owned !== null && usableTools.length > 0);
+  // The owned message is only for "Only what I own" leaving no usable tool (GATH-9);
+  // usable owned tools that do no damage get the damage message.
+  if (combos.length === 0) return whyNone(input, owned !== null && tools.length === 0 && usableTools.length > 0);
 
   combos.sort(compareCombos);
   const counts = [...new Set(combos.map((c) => c.hits))].sort((a, b) => b - a);
