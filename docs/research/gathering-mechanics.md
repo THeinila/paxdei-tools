@@ -80,6 +80,8 @@ supports damage being a function of Item Power. The report doesn't say which oil
 - Oils **don't stack**.
 - A tool is **unusable** below its min skill, judged on base skill: buffs don't count.
 - Buffs are modelled as a list of named buffs (food, blessings, …), one per slot.
+- The normal skill cap is **40**, and buffs push effective skill past it. One buff gives
+  **+1 level**. Others are entered as a custom +N for now.
 
 ## 5. Still unknown (placeholders ship until these are researched)
 

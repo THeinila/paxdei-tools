@@ -49,7 +49,11 @@ Out: the UI (GATH), and fetching values automatically (epic, out of scope).
 - Oils **don't stack**.
 - A tool is **unusable** below its min skill. Min skill is checked against the **base** skill:
   buffs don't count toward it.
-- Buffs are a **list of named buffs** in the data file, not a free number.
+- Buffs are a **list of named buffs** in the data file, plus a custom +N skill bonus for buffs
+  the data doesn't list yet (GATH-16).
+- The normal skill cap is **40**, and buffs **push effective skill past it**. Skill above 40
+  still adds Item Power.
+- One real buff is known: **+1 skill level**.
 
 ## Acceptance criteria
 
@@ -93,7 +97,7 @@ in the registry fails validation with "unknown formula <id>".
 ### GDAT-5: Damage and skill IP never fall as their input rises
 Given the file's formula,
 When `damage` is sampled at every total IP from 0 to `meta.ipCap`, and `skillItemPower` at
-every effective skill from 0 to 2 × `meta.maxSkill`,
+every effective skill from 0 to 2 × `meta.maxSkill` (buffs go past the cap, GDAT-9),
 Then neither ever decreases as its input rises, and `damage(0)` ≥ 0. The ladder search (GATH)
 depends on this.
 
@@ -118,11 +122,12 @@ buff, and every tool value not backed by a source are `source: "placeholder"`, a
 `meta.features.damageMultiplier` is `false`.
 
 ### GDAT-9: Selected buffs add up into effective skill and the multiplier
-Given a profession, a base skill s, and a selection of buffs with at most one per slot,
+Given a profession, a base skill s, a selection of buffs with at most one per slot, and a
+custom skill bonus c (GATH-16),
 When the buff effects are computed,
 Then:
-- effective skill = s + the sum of `skillBonus` over the selected buffs whose `professions`
-  include this profession;
+- effective skill = s + c + the sum of `skillBonus` over the selected buffs whose
+  `professions` include this profession. It isn't capped at `meta.maxSkill`;
 - the damage multiplier = the sum of `damageMultiplierPct` over the same buffs, or 0 when
   `meta.features.damageMultiplier` is `false`.
 
@@ -145,11 +150,13 @@ for comparison).
 > source ([research](../../research/gathering-mechanics.md)) but are still unverified. Every
 > other number is a guess, and is stored with `source: "placeholder"`.
 
-**meta:** `maxSkill` 50, `ipCap` 2000, `features.damageMultiplier` false.
+**meta:** `maxSkill` 40 (the normal cap, from the owner), `ipCap` 2000,
+`features.damageMultiplier` false.
 
 **Formula `placeholder-linear`** (all params placeholder):
-- `skillItemPower(s)` = ⌊`ipPerSkill` × s⌋, with `ipPerSkill` = 2. So skill 50 adds +100,
-  which matches the Q&A's "+100 for relevant skill".
+- `skillItemPower(s)` = ⌊`ipPerSkill` × s⌋, with `ipPerSkill` = 2.5. So skill 40 adds +100,
+  which matches the Q&A's "+100 for relevant skill" and the tooltip's "SkillScaling 2.5".
+  Each buffed level past 40 adds 2.5 more.
 - `damage(p)` = min(`maxDamage`, `baseDamage` + `damagePerIp` × p), with `baseDamage` = 6,
   `damagePerIp` = 0.04 and `maxDamage` = 42. That maps the tooltip's "6 – 42" range onto IP
   0 – 900. One player saw +2 damage from an oil, which fits 0.04 × 50.
@@ -173,17 +180,16 @@ chopping axes (`wieldable_tool_woodcutting_axe_t<n>_<q>`), with names from the d
 | 4 | uncommon | Tempered Steel … | 500 | 4 | 30 |
 | 4 | rare | Honed Steel … | 600 *community* | 4 | 30 |
 
-**Buffs** (every value placeholder; the names are invented stand-ins, not real game buffs):
+**Buffs:** the +1 buff is real (the owner confirmed it), but its name, slot and professions
+are placeholders. The multiplier buff is entirely a placeholder.
 
 | Buff id | Name | Slot | Professions | Skill bonus | Damage multiplier |
 |---|---|---|---|---|---|
-| `buff_food_miner` | Placeholder Miner's Meal | food | mining | +5 | — |
-| `buff_food_woodsman` | Placeholder Woodsman's Stew | food | woodcutting | +5 | — |
-| `buff_food_hearty` | Placeholder Hearty Meal | food | mining, woodcutting | +3 | — |
-| `buff_blessing_labour` | Placeholder Blessing of Labour | blessing | mining, woodcutting | +5 | — |
-| `buff_planned_multiplier` | Placeholder Damage Buff (next patch) | tonic | mining, woodcutting | 0 | 10 % |
+| `buff_skill_plus_one` | +1 Skill buff (name to be confirmed) | buff | mining, woodcutting | +1 | — |
+| `buff_planned_multiplier` | Placeholder Damage Buff (next patch) | multiplier | mining, woodcutting | 0 | 10 % |
 
-The last buff only shows once `meta.features.damageMultiplier` is on (GATH-15).
+The multiplier buff only shows once `meta.features.damageMultiplier` is on (GATH-15). Any
+other buff is entered as the custom +N (GATH-16).
 
 **Oils** (Item Power from gaming.tools, *community*): Sanctified Oil +50, II +75, III +100,
 IV +125 (`item_enchanting_consumable_tier_1…4`).
@@ -207,9 +213,9 @@ IV +125 (`item_enchanting_consumable_tier_1…4`).
 | woodcutting | `node_tree_hawthorn` | Hawthorn | 3 | 320 |
 | woodcutting | `node_tree_yew` | Yew | 4 | 420 |
 
-As a check, Iron Ore at skill 24 (+48 IP) with an Iron Pickaxe has total IP 248, damage
-15.92 and **13 hits**. With a Honed Iron Pickaxe + Oil IV it has total IP 573,
-damage 28.92 and **7 hits**.
+As a check, Iron Ore at skill 24 (+60 IP) with an Iron Pickaxe has total IP 260, damage
+16.4 and **13 hits**. With a Honed Wrought Iron Pickaxe + Oil IV it has total IP 685,
+damage 33.4 and **6 hits**.
 
 ## Open questions
 - **The real formula:** how effective skill turns into IP, and IP into damage. It becomes a new
@@ -217,9 +223,8 @@ damage 28.92 and **7 hits**.
 - **The multiplier's form:** GDAT-7 assumes a percentage applied after `damage()`, and
   GDAT-9 adds several multiplier buffs together. If the patch multiplies them, or applies
   them before a damage cap, GDAT-7 and GDAT-9 change.
-- **The real buffs:** names, slots and bonuses. Is there a skill cap that buffs can't exceed?
-- **Skill IP beyond the cap:** can buffs push effective skill past `maxSkill`, and does that
-  add IP? GDAT-5 samples up to 2 × `maxSkill` so either answer is safe.
+- **The real buffs:** the +1 buff's name, slot and professions, and any others. Is there a
+  hard ceiling on buffed skill? Nothing caps it for now.
 - **Node icons:** nodes aren't items in the dataset, so they have no icons. Text-only for
   now.
 
@@ -231,3 +236,6 @@ damage 28.92 and **7 hits**.
   provenance was renamed `placeholder`, and the placeholder value tables were added (GDAT-8).
 - 2026-11-30 — buffs become a named list with slots (GDAT-1, new GDAT-9, placeholder buffs).
   Min skill checks the base skill.
+- 2026-11-30 — the skill cap is 40, and buffs go past it (GDAT-9, `maxSkill` 40, `ipPerSkill`
+  2.5). A custom +N bonus joins GDAT-9. The invented buffs were replaced by the confirmed +1
+  buff and the planned multiplier buff, and the worked check was recomputed.

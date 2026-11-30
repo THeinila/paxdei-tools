@@ -41,20 +41,21 @@ Shown with the placeholder values (GDAT-8): Iron Ore, skill 24, no buffs.
 ```
 ┌ Mining | Woodcutting ┐
 Node  [Iron Ore ▾]          HP 200 (placeholder) · Hardness 2 (placeholder)
-Skill [ 24 ]   Food [ none ▾ ]   Blessing [ none ▾ ]     → effective skill 24
+Skill [ 24 ]   Buff [ none ▾ ]   Custom [ +0 ]     → effective skill 24
 [ ] Only what I own  (tools ☐☐☐ … oils ☐☐☐☐)
 ⚠ Some values are placeholders. Hit counts may differ in game.
 
-Hits │ Needs IP │ Lowest-IP combo                  │ IP
- 13  │   235    │ Iron Pickaxe                     │ 248 (+13)
- 12  │   267    │ Iron Pickaxe + Sanctified Oil    │ 298 (+31)
- 11  │   305    │ Iron Pickaxe + Sanctified Oil II │ 323 (+18)
- 10  │   350    │ Iron Pickaxe + Sanctified Oil IV │ 373 (+23)
-  9  │   406    │ Tempered Iron Pickaxe + Oil II   │ 423 (+17)
-  8  │   475    │ Honed Iron Pickaxe + Oil I       │ 498 (+23)
-★ 7  │   565    │ Honed Iron Pickaxe + Oil IV      │ 573 (+8)
-  6  │   684    │ out of reach with your gear
+Hits │ Needs IP │ Lowest-IP combo                          │ IP
+ 13  │   235    │ Iron Pickaxe                             │ 260 (+25)
+ 11  │   305    │ Iron Pickaxe + Sanctified Oil            │ 310 (+5)
+ 10  │   350    │ Tempered Iron Pickaxe                    │ 360 (+10)
+  9  │   406    │ Tempered Iron Pickaxe + Sanctified Oil   │ 410 (+4)
+  8  │   475    │ Tempered Iron Pickaxe + Oil IV           │ 485 (+10)
+  7  │   565    │ Honed Iron Pickaxe + Oil IV              │ 585 (+20)
+★ 6  │   684    │ Honed Wrought Iron Pickaxe + Oil IV      │ 685 (+1)
+  5  │   850    │ out of reach with your gear
 ```
+No combo lands on exactly 12 hits, so there's no 12 row (GATH-5).
 
 ## Scope
 In: the `/gathering` route and its landing card, the inputs, the ladder, the best row, the
@@ -131,8 +132,9 @@ Then the ladder is replaced by a message giving the first cause that applies:
 ### GATH-10: Skill is a bounded input
 Given the skill field,
 When a value is entered,
-Then it's a whole number from 0 to `meta.maxSkill`. Out-of-range values are clamped, and a
-blank counts as 0. Skill is kept per profession.
+Then it's a whole number from 0 to `meta.maxSkill` (40, the normal cap). Out-of-range values
+are clamped, and a blank counts as 0. Skill is kept per profession. Buffs can still lift the
+effective skill above the cap (GDAT-9).
 
 ### GATH-11: Placeholder values are marked
 Given the formula, or the shown node's HP or hardness, has `source: "placeholder"` (GDAT-3),
@@ -151,10 +153,10 @@ checklist is hidden and ignored.
 ### GATH-13: Inputs are remembered in this browser
 Given inputs changed in an earlier visit,
 When `/gathering` opens in the same browser,
-Then the profession, and for each profession its node, skill and selected buffs, plus the
-owned toggle and the ticked items, are restored. Unknown ids are dropped,
+Then the profession, and for each profession its node, skill, selected buffs and custom
+bonus, plus the owned toggle and the ticked items, are restored. Unknown ids are dropped,
 and unreadable or missing storage falls back to the defaults: Mining, the first node, skill
-0, no buffs, toggle off.
+0, no buffs, custom +0, toggle off.
 
 ### GATH-14: The ladder updates as inputs change, with no network request
 Given the page is open,
@@ -173,9 +175,10 @@ Given the current profession,
 When the buff pickers are shown,
 Then there is one picker per slot that has a buff for this profession, each offering "none"
 and those buffs by name with their effect ("+5 skill", "+10 % damage"). Choosing a buff
-replaces the slot's previous choice. Next to the skill field, the effective skill reads
-"→ effective skill e" (GDAT-9). A buff marked `placeholder` carries the placeholder marker
-(GATH-11).
+replaces the slot's previous choice. A **Custom** field takes a whole-number skill bonus
+from 0 to 20 (clamped, blank = 0), kept per profession, for buffs the data doesn't list yet.
+Next to the skill field, the effective skill reads "→ effective skill e" (GDAT-9), and it
+may exceed 40. A buff marked `placeholder` carries the placeholder marker (GATH-11).
 
 ## Non-functional requirements
 
@@ -190,10 +193,11 @@ At 375 px wide, the inputs stack in one column and no ladder row overflows horiz
 The combo name wraps under the hit count when it has to.
 
 ## Open questions
-- **The real buff list:** which slots exist (food, blessing, …), and whether any buffs share
-  a slot across professions. The placeholder list in GDAT-8 stands in until it's known.
-- **Unlisted buffs:** should there be a "custom +N skill" escape hatch for buffs the data
-  doesn't have yet? Not in the first release.
+- **The real buff list:** which slots exist, and whether buffs share a slot across
+  professions. One +1 buff is confirmed, and the custom +N covers the rest until the list is
+  known.
+- **The custom field's ceiling:** 20 levels is a guess. Is there a realistic maximum total
+  buff?
 
 ## Changelog
 - 2026-11-29 — created (draft). UX decisions: node ladder, skill + buffs + owned inputs,
@@ -206,3 +210,5 @@ The combo name wraps under the hit count when it has to.
   `community` values get an "unverified" marker (GATH-11).
 - 2026-11-30 — min skill checks the base skill (GATH-4, -9). The skill-buff and multiplier
   fields were replaced by named buff pickers, one per slot (GATH-10, -13, -15, new GATH-16).
+- 2026-11-30 — the skill cap is 40 and buffs go past it (GATH-10). A custom +N skill field was
+  added (GATH-13, -16). The example ladder was recomputed with `ipPerSkill` 2.5.
