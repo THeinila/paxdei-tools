@@ -1,5 +1,5 @@
 # Gathering data and damage formula
-Key: GDAT · Status: Approved · Owner: — · Updated: 2026-11-30
+Key: GDAT · Status: Draft · Owner: — · Updated: 2026-11-30
 
 ## Story
 As a maintainer, I want the tool, oil and node values and the damage formula kept in one
@@ -72,7 +72,8 @@ Then it has:
   `damageMultiplierPct`;
 - `nodes[]`: `id`, `name`, `profession`, `hardness` and `hp` (> 0).
 
-Numbers are finite and ≥ 0. A file that breaks any of these fails validation with a message
+Numbers are finite and ≥ 0. Tool and oil `itemPower` are whole numbers, because the ladder
+searches whole IPs (GATH-3). A file that breaks any of these fails validation with a message
 naming the entry and the field.
 
 ### GDAT-2: Ids are unique, and tool and oil ids exist in the item dataset
@@ -98,8 +99,8 @@ in the registry fails validation with "unknown formula <id>".
 Given the file's formula,
 When `damage` is sampled at every total IP from 0 to `meta.ipCap`, and `skillItemPower` at
 every effective skill from 0 to 2 × `meta.maxSkill` (buffs go past the cap, GDAT-9),
-Then neither ever decreases as its input rises, and `damage(0)` ≥ 0. The ladder search (GATH)
-depends on this.
+Then neither ever decreases as its input rises, `damage(0)` ≥ 0, and `skillItemPower` returns
+whole numbers, so total IP is always whole. The ladder search (GATH) depends on this.
 
 ### GDAT-6: Total IP is tool + oil + skill IP
 Given a tool, an optional oil and an effective skill s,
@@ -240,3 +241,6 @@ damage 33.4 and **6 hits**.
   2.5). A custom +N bonus joins GDAT-9. The invented buffs were replaced by the confirmed +1
   buff and the planned multiplier buff, and the worked check was recomputed.
 - 2026-11-30 — approved. Implementation starts with the placeholder values; real values come later.
+- 2026-11-30 — changed after code review, awaiting re-approval: tool and oil Item Power must
+  be whole numbers (GDAT-1), and skill IP must be whole (GDAT-5). A fractional IP put a
+  combo below its row's whole-number Needs IP.

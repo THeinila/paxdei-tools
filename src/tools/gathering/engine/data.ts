@@ -93,7 +93,7 @@ export function validateGatheringData(input: unknown): GatheringData {
     oneOf(t, "profession", path, PROFESSIONS);
     num(t, "tier", path, { int: true });
     oneOf(t, "quality", path, QUALITIES);
-    num(t, "itemPower", path);
+    num(t, "itemPower", path, { int: true }); // the ladder searches whole IPs
     num(t, "hardness", path, { int: true });
     num(t, "minSkill", path, { int: true });
   });
@@ -101,7 +101,7 @@ export function validateGatheringData(input: unknown): GatheringData {
     str(o, "name", path);
     str(o, "iconPath", path);
     num(o, "tier", path, { int: true });
-    num(o, "itemPower", path);
+    num(o, "itemPower", path, { int: true });
   });
   list(raw, "nodes", (n, path) => {
     str(n, "name", path);

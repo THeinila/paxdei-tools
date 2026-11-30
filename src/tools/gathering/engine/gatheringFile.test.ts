@@ -28,7 +28,7 @@ describe("GDAT-2 ids exist in the item dataset", () => {
 });
 
 describe("GDAT-5 monotone formula", () => {
-  it("GDAT-5: damage and skill IP never fall as their input rises, and damage(0) ≥ 0", () => {
+  it("GDAT-5: damage and skill IP never fall as their input rises, damage(0) ≥ 0, and skill IP is whole", () => {
     const f = getFormula(data.formula.id)!;
     const p = data.formula.params;
     expect(f.damage(0, p)).toBeGreaterThanOrEqual(0);
@@ -37,6 +37,7 @@ describe("GDAT-5 monotone formula", () => {
     }
     for (let s = 1; s <= 2 * data.meta.maxSkill; s++) {
       expect(f.skillItemPower(s, p) >= f.skillItemPower(s - 1, p), `skill IP at ${s}`).toBe(true);
+      expect(Number.isInteger(f.skillItemPower(s, p)), `skill IP at ${s} is whole`).toBe(true);
     }
   });
 });
