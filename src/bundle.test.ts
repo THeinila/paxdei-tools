@@ -76,6 +76,20 @@ describe("production bundle", () => {
     expect(entryCode).not.toContain('"recipes":'); // no inlined catalogue
   });
 
+  it("GATH-N1: the optimizer never loads the catalogue, and the landing page never loads the optimizer", () => {
+    const { manifest, dir } = base;
+    const key = "src/tools/gathering/Gathering.tsx";
+    expect(manifest[key], "the optimizer is a lazy chunk of its own").toBeDefined();
+    const route = staticClosure(manifest, key);
+    expect(route.has("data/dataset.json")).toBe(false);
+    expect(manifest[key]!.dynamicImports ?? []).not.toContain("data/dataset.json");
+    const read = (k: string) => readFileSync(join(dir, manifest[k]!.file), "utf8");
+    expect(read(key)).toContain("placeholder-linear"); // data/gathering.json rides in the route chunk
+    const landing = staticClosure(manifest, "index.html");
+    expect(landing.has(key)).toBe(false);
+    for (const k of landing) expect(read(k), k).not.toContain("placeholder-linear");
+  });
+
   it("SRV-N2: a code-only change keeps the dataset chunk's file name", () => {
     const entry = (m: Manifest) => m["index.html"]!.file;
     expect(entry(changed.manifest)).not.toBe(entry(base.manifest)); // the change did reach the code

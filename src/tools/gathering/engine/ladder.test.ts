@@ -188,6 +188,14 @@ describe("GATH-9 unbreakable setups", () => {
     expect(ladder({ baseSkill: 5, effectiveSkill: 30 })).toEqual({ kind: "none", reason: "skill", skill: 10 });
   });
 
+  it("GATH-9: usable tools that do no damage", () => {
+    const harmless = fixtureData({
+      formula: { id: "placeholder-linear", params: { ipPerSkill: 1, baseDamage: 0, damagePerIp: 0, maxDamage: 10 }, source: "placeholder" },
+    });
+    const l = buildLadder({ data: harmless, node: node("ore"), baseSkill: 10, effectiveSkill: 10, multiplierPct: 0, owned: null });
+    expect(l).toEqual({ kind: "none", reason: "damage" });
+  });
+
   it("GATH-9: owned tools can't break it", () => {
     const owned = { tools: new Set(["pick_a"]), oils: new Set(["oil_1"]) };
     expect(ladder({ owned })).toEqual({ kind: "none", reason: "owned" });

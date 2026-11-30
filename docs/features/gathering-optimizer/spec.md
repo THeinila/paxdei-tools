@@ -1,5 +1,5 @@
 # Gathering Optimizer: node ladder
-Key: GATH · Status: Approved · Owner: — · Updated: 2026-11-30
+Key: GATH · Status: Draft · Owner: — · Updated: 2026-11-30
 
 ## Story
 As a player, I want to pick a node and see the fewest hits I can break it in and the
@@ -109,8 +109,9 @@ lower-tier oil, then the lower-tier tool, then the lower quality, then the tool 
 ### GATH-7: The fewest-hits row is starred
 Given a ladder with at least one row,
 When it's shown,
-Then the row with the fewest hits is marked ★ "Best" and is visible without scrolling on a
-desktop viewport.
+Then the row with the fewest hits is marked ★ "Best". A summary line above the ladder
+repeats it as "★ Best: n hits with <combo> (IP p)", so it's visible without scrolling on
+any viewport.
 
 ### GATH-8: The next breakpoint beyond the gear is shown as out of reach
 Given a best row with n > 1 hits,
@@ -126,8 +127,10 @@ Then the ladder is replaced by a message giving the first cause that applies:
 - no tool of the profession has hardness ≥ h: "No tool is hard enough (needs hardness h)";
 - otherwise, every hard-enough tool needs more skill: "Needs <profession> skill s" (the
   lowest min skill among them, compared with the base skill. Buffs don't help);
-- otherwise: "None of your owned tools can break this. Turn off Only what I own to see what
-  would."
+- otherwise, when "Only what I own" leaves no usable tool: "None of your owned tools can break
+  this. Turn off Only what I own to see what would.";
+- otherwise (every usable combo does zero damage, which a supplied formula could do): "No
+  usable tool does any damage to this."
 
 ### GATH-10: Skill is a bounded input
 Given the skill field,
@@ -213,3 +216,7 @@ The combo name wraps under the hit count when it has to.
 - 2026-11-30 — the skill cap is 40 and buffs go past it (GATH-10). A custom +N skill field was
   added (GATH-13, -16). The example ladder was recomputed with `ipPerSkill` 2.5.
 - 2026-11-30 — approved. Implementation starts with the placeholder values; real values come later.
+- 2026-11-30 — changed during implementation, awaiting re-approval. GATH-7 gains a summary line
+  above the ladder: a table's last row can't be guaranteed on screen, but a line above it
+  can. GATH-9 gains a fourth cause, zero damage, which the ladder engine has to handle
+  anyway.
