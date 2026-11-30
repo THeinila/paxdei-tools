@@ -79,9 +79,10 @@ node's header shows its name, HP and hardness.
 ### GATH-3: Threshold IP is found by search over the formula
 Given a node, and the damage multiplier from the selected buffs (GDAT-9),
 When the threshold IP for n hits is computed,
-Then it's the smallest whole total IP in [0, `meta.ipCap`] with hits ≤ n (GDAT-7). It
-needs no more than ⌈log₂(ipCap + 1)⌉ + 1 calls to `damage`, relying on GDAT-5. When no IP up
-to the cap reaches n, there is no threshold.
+Then it's the smallest whole total IP in [0, cap] with hits ≤ n (GDAT-7), where the cap is
+the higher of `meta.ipCap` and the strongest usable combo's IP. It needs no more than
+⌈log₂(cap + 1)⌉ + 1 calls to `damage`, relying on GDAT-5. When no IP up to the cap reaches
+n, there is no threshold.
 
 ### GATH-4: Only usable combos are considered
 Given a node, the player's effective skill and the owned settings,
@@ -117,7 +118,7 @@ any viewport.
 Given a best row with n > 1 hits,
 When the ladder is shown,
 Then a final row for n − 1 hits shows its Needs IP and reads "out of reach with your gear".
-When there's no threshold up to the cap, it reads "beyond IP <cap>" instead. No such row
+When there's no threshold up to the cap (GATH-3), it reads "beyond IP <cap>" instead. No such row
 appears for n = 1.
 
 ### GATH-9: An unbreakable setup explains why
@@ -220,3 +221,6 @@ The combo name wraps under the hit count when it has to.
   above the ladder: a table's last row can't be guaranteed on screen, but a line above it
   can. GATH-9 gains a fourth cause, zero damage, which the ladder engine has to handle
   anyway.
+- 2026-11-30 — changed after code review, awaiting re-approval: the threshold search reaches at
+  least the strongest usable combo's IP (GATH-3, GATH-8), so a combo above `meta.ipCap` no
+  longer shows its own IP as Needs IP.

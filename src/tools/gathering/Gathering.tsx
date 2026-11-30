@@ -57,7 +57,7 @@ function noneMessage(l: Extract<Ladder, { kind: "none" }>, profession: Professio
   }
 }
 
-function LadderView({ ladder, profession, ipCap }: { ladder: Ladder; profession: Profession; ipCap: number }) {
+function LadderView({ ladder, profession }: { ladder: Ladder; profession: Profession }) {
   if (ladder.kind === "none") return <p className="gath-none">{noneMessage(ladder, profession)}</p>;
   const best = ladder.rows.at(-1)!;
   return (
@@ -104,7 +104,7 @@ function LadderView({ ladder, profession, ipCap }: { ladder: Ladder; profession:
               <td className="gath-hits">{ladder.next.hits}</td>
               <td className="gath-needs">{ladder.next.needsIp ?? "—"}</td>
               <td className="gath-combo" colSpan={2}>
-                {ladder.next.needsIp === null ? `beyond IP ${ipCap}` : "out of reach with your gear"}
+                {ladder.next.needsIp === null ? `beyond IP ${ladder.next.cap}` : "out of reach with your gear"}
               </td>
             </tr>
           )}
@@ -294,7 +294,7 @@ export function GatheringView({ data }: { data: GatheringData }) {
 
       <section className="panel gath-results">
         {ladder ? (
-          <LadderView ladder={ladder} profession={profession} ipCap={data.meta.ipCap} />
+          <LadderView ladder={ladder} profession={profession} />
         ) : (
           <p className="gath-none">No nodes for this profession yet.</p>
         )}

@@ -162,14 +162,22 @@ describe("GATH-7 best row", () => {
 describe("GATH-8 next breakpoint", () => {
   it("GATH-8: shows the threshold for one fewer hit than the best", () => {
     const l = ladder();
-    expect(l.kind === "rows" && l.next).toEqual({ hits: 3, needsIp: 400 });
+    expect(l.kind === "rows" && l.next).toEqual({ hits: 3, needsIp: 400, cap: 1000 });
   });
 
   it("GATH-8: says beyond the cap when no IP reaches it", () => {
     // Best at skill 20 is 3 hits; 2 hits needs IP 600 ≤ 1000, so lower the cap.
     const capped = fixtureData({ meta: { ...data.meta, ipCap: 500 } });
     const l = buildLadder({ data: capped, node: node("ore"), baseSkill: 20, effectiveSkill: 20, multiplierPct: 0, owned: null });
-    expect(l.kind === "rows" && l.next).toEqual({ hits: 2, needsIp: null });
+    expect(l.kind === "rows" && l.next).toEqual({ hits: 2, needsIp: null, cap: 500 });
+  });
+
+  it("GATH-3: the search reaches the strongest usable combo even above ipCap", () => {
+    // Cap 250, but Pick B + Oil Two is IP 310 (4 hits): its row needs IP 300, not 310.
+    const capped = fixtureData({ meta: { ...data.meta, ipCap: 250 } });
+    const l = buildLadder({ data: capped, node: node("ore"), baseSkill: 10, effectiveSkill: 10, multiplierPct: 0, owned: null });
+    expect(rows(l).at(-1)).toMatchObject({ hits: 4, needsIp: 300, ip: 310, surplus: 10 });
+    expect(l.kind === "rows" && l.next).toEqual({ hits: 3, needsIp: null, cap: 310 });
   });
 
   it("GATH-8: no next row when the best is one hit", () => {

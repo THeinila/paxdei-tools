@@ -37,21 +37,32 @@ export interface LadderRow {
 }
 
 export type Ladder =
-  | { kind: "rows"; rows: LadderRow[]; next: { hits: number; needsIp: number | null } | null }
+  | {
+      kind: "rows";
+      rows: LadderRow[];
+      /** GATH-8; `cap` is how far the search went (GATH-3). */
+      next: { hits: number; needsIp: number | null; cap: number } | null;
+    }
   | { kind: "none"; reason: "hardness"; hardness: number }
   | { kind: "none"; reason: "skill"; skill: number }
   | { kind: "none"; reason: "owned" }
   | { kind: "none"; reason: "damage" };
 
-/** GATH-3: the smallest whole total IP in [0, ipCap] that breaks a node of `hp` in
+/** GATH-3: the smallest whole total IP in [0, cap] that breaks a node of `hp` in
  * `n` hits or fewer, or null when none does. Binary search, which relies on damage
  * never falling as IP rises (GDAT-5): one call at the cap, then ⌈log₂(cap + 1)⌉. */
-export function thresholdIp(data: GatheringData, hp: number, multiplierPct: number, n: number): number | null {
+export function thresholdIp(
+  data: GatheringData,
+  hp: number,
+  multiplierPct: number,
+  n: number,
+  cap: number = data.meta.ipCap,
+): number | null {
   const reaches = (ip: number) => {
     const hits = hitsToBreak(hp, damagePerHit(data, ip, multiplierPct));
     return hits !== null && hits <= n;
   };
-  let hi = data.meta.ipCap;
+  let hi = cap;
   if (!reaches(hi)) return null;
   let lo = 0; // invariant: reaches(hi); every IP below lo doesn't
   while (lo < hi) {
@@ -112,15 +123,19 @@ export function buildLadder(input: LadderInput): Ladder {
   if (combos.length === 0) return whyNone(input, owned !== null && tools.length === 0 && usableTools.length > 0);
 
   combos.sort(compareCombos);
+  // GATH-3: search at least as far as the strongest usable combo, so every row's
+  // threshold exists even when the gear goes past ipCap.
+  const cap = Math.max(data.meta.ipCap, ...combos.map((c) => c.ip));
   const counts = [...new Set(combos.map((c) => c.hits))].sort((a, b) => b - a);
   const rows: LadderRow[] = counts.map((hits) => {
     const combo = combos.find((c) => c.hits <= hits)!; // sorted, so the lowest-IP one
-    // Every combo here breaks the node, so a threshold up to its IP exists.
-    const needsIp = thresholdIp(data, node.hp, multiplierPct, hits) ?? combo.ip;
+    // The combo reaches `hits` at an IP ≤ cap, so a threshold exists.
+    const needsIp = thresholdIp(data, node.hp, multiplierPct, hits, cap)!;
     return { hits, needsIp, combo, surplus: combo.ip - needsIp };
   });
 
   const best = counts.at(-1)!;
-  const next = best > 1 ? { hits: best - 1, needsIp: thresholdIp(data, node.hp, multiplierPct, best - 1) } : null;
+  const next =
+    best > 1 ? { hits: best - 1, needsIp: thresholdIp(data, node.hp, multiplierPct, best - 1, cap), cap } : null;
   return { kind: "rows", rows, next };
 }

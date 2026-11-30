@@ -116,6 +116,13 @@ describe("GATH-8 out of reach", () => {
     openOreAtSkill10({ ...d, meta: { ...d.meta, ipCap: 350 } });
     expect(ladderRows().at(-1)).toEqual(["3", "—", "beyond IP 350"]);
   });
+
+  it("GATH-8: the cap shown is the strongest combo's IP when the gear goes past ipCap", () => {
+    const d = fixtureData();
+    openOreAtSkill10({ ...d, meta: { ...d.meta, ipCap: 250 } });
+    expect(ladderRows().at(-2)!.slice(0, 2)).toEqual(["★ 4 Best", "300"]);
+    expect(ladderRows().at(-1)).toEqual(["3", "—", "beyond IP 310"]);
+  });
 });
 
 describe("GATH-9 unbreakable", () => {
