@@ -16,11 +16,11 @@ Item Power.
   [0018](../../adr/0018-keep-gathering-optimizer-inputs-in-the-browser-only.md)
 - Related: [gathering epic](../../epics/gathering/epic.md) #2. Depends on gathering-data
   (GDAT). Code (planned): `src/tools/gathering/{Gathering.tsx,engine/ladder.ts,lib/prefs.ts}`.
-- Terms (and those in GDAT: effective skill, skill IP, total IP, damage multiplier):
+- Terms (and those in GDAT: buff, slot, effective skill, skill IP, total IP, damage multiplier):
   - **combo**: one tool with no oil or with exactly one oil (oils don't stack). Its IP is the
     total IP (GDAT-6) at the player's effective skill.
   - **usable**: a combo whose tool matches the node's profession, has hardness ≥ the node's
-    hardness and min skill ≤ the player's effective skill, and, when "Only what I own" is on,
+    hardness and min skill ≤ the player's **base** skill (buffs don't count), and, when "Only what I own" is on,
     whose tool and oil are both ticked as owned.
   - **threshold IP for n hits**: the smallest whole total IP, from 0 to `meta.ipCap`, that
     breaks the node in n hits or fewer (GDAT-7). Damage depends on total IP alone, so it's
@@ -31,16 +31,17 @@ Item Power.
 ## UX decisions
 - 2026-11-29: the main view is the **node ladder**. Inputs are skill, buffs and owned
   tools/oils. Results name **concrete combos**. Inputs are remembered in **localStorage only**.
-- 2026-11-30: "cheapest" means **lowest Item Power**. Buffs are entered as **skill levels**,
-  because that's how today's buffs work. A **damage multiplier %** field appears only when
-  `meta.features.damageMultiplier` is on, for the planned buff.
+- 2026-11-30: "cheapest" means **lowest Item Power**. Buffs are picked from a **list of
+  named buffs**, one per slot. Today's buffs add skill levels. Buffs carrying the planned
+  damage multiplier appear only when `meta.features.damageMultiplier` is on. A tool's min
+  skill is checked against the base skill.
 
 Shown with the placeholder values (GDAT-8): Iron Ore, skill 24, no buffs.
 
 ```
 ┌ Mining | Woodcutting ┐
 Node  [Iron Ore ▾]          HP 200 (placeholder) · Hardness 2 (placeholder)
-Skill [ 24 ]  Skill buff [ +0 ]        (Damage multiplier [ 0 ]% when enabled)
+Skill [ 24 ]   Food [ none ▾ ]   Blessing [ none ▾ ]     → effective skill 24
 [ ] Only what I own  (tools ☐☐☐ … oils ☐☐☐☐)
 ⚠ Some values are placeholders. Hit counts may differ in game.
 
@@ -75,7 +76,7 @@ Then it lists only that profession's nodes, sorted by hardness and then by name.
 node's header shows its name, HP and hardness.
 
 ### GATH-3: Threshold IP is found by search over the formula
-Given a node, and a damage multiplier when the feature is on,
+Given a node, and the damage multiplier from the selected buffs (GDAT-9),
 When the threshold IP for n hits is computed,
 Then it's the smallest whole total IP in [0, `meta.ipCap`] with hits ≤ n (GDAT-7). It
 needs no more than ⌈log₂(ipCap + 1)⌉ + 1 calls to `damage`, relying on GDAT-5. When no IP up
@@ -85,8 +86,8 @@ to the cap reaches n, there is no threshold.
 Given a node, the player's effective skill and the owned settings,
 When the ladder is built,
 Then only usable combos are considered: each usable tool on its own, plus that tool with
-each single oil. Tools with too little hardness, or a min skill above the effective skill,
-are left out.
+each single oil. Tools with too little hardness, or a min skill above the base skill, are
+left out, even when buffs would lift the effective skill above it.
 
 ### GATH-5: One ladder row per hit count a usable combo achieves
 Given the usable combos and their hits,
@@ -123,21 +124,15 @@ When the node is shown,
 Then the ladder is replaced by a message giving the first cause that applies:
 - no tool of the profession has hardness ≥ h: "No tool is hard enough (needs hardness h)";
 - otherwise, every hard-enough tool needs more skill: "Needs <profession> skill s" (the
-  lowest min skill among them, compared with effective skill);
+  lowest min skill among them, compared with the base skill. Buffs don't help);
 - otherwise: "None of your owned tools can break this. Turn off Only what I own to see what
   would."
 
-### GATH-10: Skill, skill buff and damage multiplier are bounded inputs
-Given the skill, skill buff and damage multiplier fields,
+### GATH-10: Skill is a bounded input
+Given the skill field,
 When a value is entered,
-Then:
-- skill is a whole number from 0 to `meta.maxSkill`;
-- skill buff is a whole number from 0 to 100;
-- effective skill is skill + skill buff;
-- damage multiplier % is a whole number from 0 to 1000.
-
-Out-of-range values are clamped and blanks count as 0. Skill and skill buff are kept per
-profession.
+Then it's a whole number from 0 to `meta.maxSkill`. Out-of-range values are clamped, and a
+blank counts as 0. Skill is kept per profession.
 
 ### GATH-11: Placeholder values are marked
 Given the formula, or the shown node's HP or hardness, has `source: "placeholder"` (GDAT-3),
@@ -156,21 +151,31 @@ checklist is hidden and ignored.
 ### GATH-13: Inputs are remembered in this browser
 Given inputs changed in an earlier visit,
 When `/gathering` opens in the same browser,
-Then the profession, and for each profession its node, skill and skill buff, plus the damage
-multiplier, the owned toggle and the ticked items, are restored. Unknown ids are dropped,
+Then the profession, and for each profession its node, skill and selected buffs, plus the
+owned toggle and the ticked items, are restored. Unknown ids are dropped,
 and unreadable or missing storage falls back to the defaults: Mining, the first node, skill
-0, buff 0, multiplier 0, toggle off.
+0, no buffs, toggle off.
 
 ### GATH-14: The ladder updates as inputs change, with no network request
 Given the page is open,
 When any input changes,
 Then the ladder updates in the same render, and no request is made to the server.
 
-### GATH-15: The damage multiplier field appears only when the feature is on
+### GATH-15: Multiplier buffs appear only when the feature is on
 Given `meta.features.damageMultiplier` is `false`,
-When the page is shown,
-Then there is no damage multiplier field, and the multiplier counts as 0 whatever is stored.
-When it's `true`, the field is shown and its value applies (GDAT-7).
+When the buff pickers are shown,
+Then buffs with a `damageMultiplierPct` > 0 and no `skillBonus` are not offered, and the
+multiplier counts as 0 whatever is stored (GDAT-9). When it's `true`, they're offered and
+their multiplier applies (GDAT-7).
+
+### GATH-16: Buffs are picked by name, one per slot
+Given the current profession,
+When the buff pickers are shown,
+Then there is one picker per slot that has a buff for this profession, each offering "none"
+and those buffs by name with their effect ("+5 skill", "+10 % damage"). Choosing a buff
+replaces the slot's previous choice. Next to the skill field, the effective skill reads
+"→ effective skill e" (GDAT-9). A buff marked `placeholder` carries the placeholder marker
+(GATH-11).
 
 ## Non-functional requirements
 
@@ -185,10 +190,10 @@ At 375 px wide, the inputs stack in one column and no ladder row overflows horiz
 The combo name wraps under the hit count when it has to.
 
 ## Open questions
-- **Min skill with buffs:** does a skill buff count toward a tool's min skill? GATH-4 and
-  GATH-9 assume yes, comparing with effective skill. If not, they compare with the base skill.
-- **Skill buff entry:** one number per profession, as now, or a picker of named buffs (food,
-  blessings) once their values are known?
+- **The real buff list:** which slots exist (food, blessing, …), and whether any buffs share
+  a slot across professions. The placeholder list in GDAT-8 stands in until it's known.
+- **Unlisted buffs:** should there be a "custom +N skill" escape hatch for buffs the data
+  doesn't have yet? Not in the first release.
 
 ## Changelog
 - 2026-11-29 — created (draft). UX decisions: node ladder, skill + buffs + owned inputs,
@@ -199,3 +204,5 @@ The combo name wraps under the hit count when it has to.
   combo (GATH-4). "Cheapest" means lowest IP (GATH-6). Tools below min skill are unusable
   (GATH-4). The name stays "Gathering Optimizer". "Estimate" was renamed "placeholder", and
   `community` values get an "unverified" marker (GATH-11).
+- 2026-11-30 — min skill checks the base skill (GATH-4, -9). The skill-buff and multiplier
+  fields were replaced by named buff pickers, one per slot (GATH-10, -13, -15, new GATH-16).

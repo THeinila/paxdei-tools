@@ -78,7 +78,8 @@ supports damage being a function of Item Power. The report doesn't say which oil
 - Today's buffs **raise skill level**, and skill raises Item Power. A damage-multiplier buff
   is planned for the next patch, with unknown values.
 - Oils **don't stack**.
-- A tool is **unusable** below its min skill.
+- A tool is **unusable** below its min skill, judged on base skill: buffs don't count.
+- Buffs are modelled as a list of named buffs (food, blessings, …), one per slot.
 
 ## 5. Still unknown (placeholders ship until these are researched)
 
