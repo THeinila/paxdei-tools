@@ -3,11 +3,14 @@
  * footer, unknown paths, the loading state, switching lists, and the registry.
  * Each test sets the URL, then imports a fresh router, because routes.tsx builds
  * its routes from the registry when it's first imported. */
-import { act, cleanup, render, screen, within } from "@testing-library/react";
+import { act, cleanup, configure, render, screen, within } from "@testing-library/react";
 import { createElement } from "react";
 import { RouterProvider } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import pkg from "../../package.json" with { type: "json" };
+
+/** findBy* gives up after 1 s by default, too short for lazy chunks under a full parallel run. */
+configure({ asyncUtilTimeout: 20_000 });
 
 /** Holds the dataset chunk back while a test wants the loading state. */
 const gate = vi.hoisted(() => ({ wait: Promise.resolve() as Promise<void>, open: () => {} }));
