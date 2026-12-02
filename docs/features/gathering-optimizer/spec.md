@@ -36,11 +36,11 @@ Item Power.
   damage multiplier appear only when `meta.features.damageMultiplier` is on. A tool's min
   skill is checked against the base skill.
 
-Shown with the placeholder values (GDAT-8): Iron Ore, skill 24, no buffs.
+Shown with an example node of HP 200 and hardness 2 (not a real node), skill 24, no buffs.
 
 ```
 ┌ Mining | Woodcutting ┐
-Node  [Iron Ore ▾]          HP 200 (placeholder) · Hardness 2 (placeholder)
+Node  [Example ▾]           HP 200 (placeholder) · Hardness 2 (placeholder)
 Skill [ 24 ]   Buff [ none ▾ ]   Custom [ +0 ]     → effective skill 24
 [ ] Only what I own  (tools ☐☐☐ … oils ☐☐☐☐)
 ⚠ Some values are placeholders. Hit counts may differ in game.
@@ -58,8 +58,7 @@ Hits │ Needs IP │ Lowest-IP combo                          │ IP
 ★ 8  │   663    │ Honed Wrought Iron Pickaxe + Oil IV      │ 685 (+22)
   7  │   783    │ out of reach with your gear
 ```
-Recomputed on 2026-12-02 with the `linear-floor` damage formula (GDAT-8); node HP is still a
-placeholder. No combo lands on exactly 17 or 18 hits, so those rows are absent (GATH-5).
+Recomputed on 2026-12-02 with the `linear-floor` damage formula (GDAT-8). No combo lands on exactly 17 or 18 hits, so those rows are absent (GATH-5).
 
 ## Scope
 In: the `/gathering` route and its landing card, the inputs, the ladder, the best row, the

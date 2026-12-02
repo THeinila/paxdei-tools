@@ -6,7 +6,8 @@ The Gathering Optimizer needs, for each tool, its Item Power, hardness, min skil
 params. It also needs each oil's Item Power bonus, and each node's HP and hardness. None of
 these is in `data/dataset.json`. The upstream recipe file has items and recipes, not combat
 or gathering stats. Node HP isn't published anywhere we found
-([research](../research/gathering-mechanics.md)), and the owner will supply values by hand.
+([research](../research/gathering-mechanics.md)), and the owner will supply values by hand. (Update 2026-12-02: node values were
+imported once by hand. The decision is unchanged.)
 
 `data/dataset.json` is generated and fully overwritten by `npm run data`, and must never be
 hand-edited (scripts/README). It's also about 1.5 MB, and only planner routes may load it

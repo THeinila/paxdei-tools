@@ -39,7 +39,8 @@ changes.
 ## Scope
 In: the shape of `data/gathering.json`, validating it, provenance, the formula registry, the
 formula's contract, and the placeholder values the first release ships with.
-Out: the UI (GATH), and fetching values automatically (epic, out of scope).
+Out: the UI (GATH). Values are never fetched automatically, and no test contacts an outside
+site.
 
 ## Facts settled by the owner (2026-11-30)
 - Damage per hit is **constant** for a given total IP. There are no random rolls or crits,
@@ -122,12 +123,12 @@ When hits are computed,
 Then d = `damage(p)` × (1 + m / 100), and hits = ⌈h / d⌉ for d > 0. When d ≤ 0, the node is
 "can't break" rather than a number or Infinity.
 
-### GDAT-8: The first release ships placeholder values, marked as placeholders
-Given no verified formula or node values yet,
+### GDAT-8: The first release ships the listed values, with placeholders marked
+Given no verified skill formula or buff values yet,
 When the file is built,
-Then it holds the values in "Placeholder values" below. The formula params, every node and
-buff, and every tool value not backed by a source are `source: "placeholder"`, and
-`meta.features.damageMultiplier` is `false`.
+Then it holds the values in "Placeholder values" below. The formula params, every buff, and
+every tool value not backed by a source are `source: "placeholder"`. Every node is
+`source: "community"`, and `meta.features.damageMultiplier` is `false`.
 
 ### GDAT-9: Selected buffs add up into effective skill and the multiplier
 Given a profession, a base skill s, a selection of buffs with at most one per slot, and a
@@ -208,35 +209,68 @@ other buff is entered as the custom +N (GATH-16).
 **Oils** (Item Power from gaming.tools, *community*): Sanctified Oil +50, II +75, III +100,
 IV +125 (`item_enchanting_consumable_tier_1…4`).
 
-**Nodes** (every value placeholder; names follow dataset materials, and ids are our own):
+**Nodes** (every value *community*: imported once by hand, on 2026-12-02, from the gaming.tools
+files `trees.d.json` and `mineables.d.json` dated 2026-08-20). Ids are our own. Source variants
+with the same name, hardness and HP are one node, and "(Quarry)" variants merge with the plain
+deposit. Where one name has several HPs, the name carries the HP. Silver, aurum and yew have
+no nodes in the game (owner, 2026-12-02).
 
 | Profession | Node id | Name | Hardness | HP |
 |---|---|---|---|---|
-| mining | `node_rock_limestone` | Limestone | 0 | 80 |
-| mining | `node_rock_granite` | Granite | 1 | 120 |
-| mining | `node_ore_copper` | Copper Ore | 1 | 120 |
-| mining | `node_ore_tin` | Tin Ore | 1 | 120 |
-| mining | `node_ore_iron_impure` | Impure Iron Ore | 1 | 150 |
-| mining | `node_ore_iron` | Iron Ore | 2 | 200 |
-| mining | `node_ore_silver` | Silver Ore | 3 | 260 |
-| mining | `node_ore_iron_pure` | Pure Iron Ore | 3 | 280 |
-| mining | `node_ore_gold` | Aurum Ore | 4 | 350 |
-| woodcutting | `node_tree_birch` | Birch | 0 | 100 |
-| woodcutting | `node_tree_beech` | Beech | 1 | 160 |
-| woodcutting | `node_tree_oak` | Oak | 2 | 240 |
-| woodcutting | `node_tree_hawthorn` | Hawthorn | 3 | 320 |
-| woodcutting | `node_tree_yew` | Yew | 4 | 420 |
+| mining | `node_ore_copper` | Copper Deposit | 0 | 60 |
+| mining | `node_rock_gneiss` | Gneiss Deposit | 0 | 54 |
+| mining | `node_ore_tin` | Tin Deposit | 0 | 30 |
+| mining | `node_ore_iron_impure` | Impure Iron Deposit | 1 | 90 |
+| mining | `node_rock_limestone` | Limestone Deposit | 1 | 70 |
+| mining | `node_ore_iron` | Iron Deposit | 2 | 175 |
+| mining | `node_rock_granite` | Granite Deposit | 3 | 440 |
+| mining | `node_ore_iron_pure` | Pure Iron Deposit | 3 | 396 |
+| woodcutting | `node_tree_beech_sapling_18` | Beech Sapling Tree (18 HP) | 0 | 18 |
+| woodcutting | `node_tree_beech_sapling_31` | Beech Sapling Tree (31 HP) | 0 | 31 |
+| woodcutting | `node_tree_birch_sapling` | Birch Sapling Tree | 0 | 18 |
+| woodcutting | `node_tree_beech_107` | Beech Tree (107 HP) | 1 | 107 |
+| woodcutting | `node_tree_beech_77` | Beech Tree (77 HP) | 1 | 77 |
+| woodcutting | `node_tree_beech_87` | Beech Tree (87 HP) | 1 | 87 |
+| woodcutting | `node_tree_birch_77` | Birch Tree (77 HP) | 1 | 77 |
+| woodcutting | `node_tree_birch_87` | Birch Tree (87 HP) | 1 | 87 |
+| woodcutting | `node_tree_small_snag_22` | Small Snag Tree (22 HP) | 1 | 22 |
+| woodcutting | `node_tree_small_snag_36` | Small Snag Tree (36 HP) | 1 | 36 |
+| woodcutting | `node_tree_hawthorn_sapling` | Hawthorn Sapling Tree | 2 | 21 |
+| woodcutting | `node_tree_oak_sapling_46` | Oak Sapling Tree (46 HP) | 2 | 46 |
+| woodcutting | `node_tree_oak_sapling_67` | Oak Sapling Tree (67 HP) | 2 | 67 |
+| woodcutting | `node_tree_old_silver_fir` | Old Silver Fir Tree | 2 | 107 |
+| woodcutting | `node_tree_old_twisted_hawthorn` | Old Twisted Hawthorn Tree | 2 | 36 |
+| woodcutting | `node_tree_silver_fir_sapling_46` | Silver Fir Sapling Tree (46 HP) | 2 | 46 |
+| woodcutting | `node_tree_silver_fir_sapling_67` | Silver Fir Sapling Tree (67 HP) | 2 | 67 |
+| woodcutting | `node_tree_silver_fir` | Silver Fir Tree | 2 | 107 |
+| woodcutting | `node_tree_small_twisted_hawthorn` | Small Twisted Hawthorn Tree | 2 | 21 |
+| woodcutting | `node_tree_snag` | Snag Tree | 2 | 102 |
+| woodcutting | `node_tree_twisted_hawthorn` | Twisted Hawthorn Tree | 2 | 36 |
+| woodcutting | `node_tree_gloomy_pine_sapling` | Gloomy Pine Sapling Tree | 3 | 41 |
+| woodcutting | `node_tree_gloomy_pine` | Gloomy Pine Tree | 3 | 88 |
+| woodcutting | `node_tree_gnarled_juniper` | Gnarled Juniper Tree | 3 | 105 |
+| woodcutting | `node_tree_hawthorn` | Hawthorn Tree | 3 | 30 |
+| woodcutting | `node_tree_juniper_sapling` | Juniper Sapling Tree | 3 | 30 |
+| woodcutting | `node_tree_juniper` | Juniper Tree | 3 | 53 |
+| woodcutting | `node_tree_oak_117` | Oak Tree (117 HP) | 3 | 117 |
+| woodcutting | `node_tree_oak_122` | Oak Tree (122 HP) | 3 | 122 |
+| woodcutting | `node_tree_old_gloomy_pine` | Old Gloomy Pine Tree | 3 | 117 |
+| woodcutting | `node_tree_old_hawthorn` | Old Hawthorn Tree | 3 | 30 |
+| woodcutting | `node_tree_tortured_oak_124` | Tortured Oak Tree (124 HP) | 4 | 124 |
+| woodcutting | `node_tree_tortured_oak_131` | Tortured Oak Tree (131 HP) | 4 | 131 |
+| woodcutting | `node_tree_tortured_oakling` | Tortured Oakling Tree | 4 | 33 |
+| woodcutting | `node_tree_wisptree` | Wisptree Tree | 4 | 131 |
+| woodcutting | `node_tree_young_wisptree` | Young Wisptree Tree | 4 | 85 |
 
-As a check, Iron Ore at skill 24 (+60 IP) with an Iron Pickaxe has total IP 260, damage
-⌊2.9 + 8.67⌋ = 11 and **19 hits**. With a Honed Wrought Iron Pickaxe + Oil IV it has total
-IP 685, damage 25 and **8 hits**. The node HP is still a placeholder.
+As a check, the Iron Deposit at skill 24 (+60 IP) with an Iron Pickaxe has total IP 260, damage
+⌊2.9 + 8.67⌋ = 11 and **16 hits**. With a Honed Wrought Iron Pickaxe + Oil IV it has total
+IP 685, damage 25 and **7 hits**.
 
 ## Open questions
 - **Skill IP:** how effective skill turns into IP. (Settled 2026-12-02: the IP in the
   observations is the total, tool + oil + skill, as GDAT-6 has it.)
-- **Node HP:** the real values are on paxdei.gaming.tools (`/trees/<treetype id>`; most trees
-  have several node variants with different HP). The site sits behind a Cloudflare bot
-  check that blocks cloud machines, so they have to be fetched from the owner's machine.
+- **Node values:** the source files are from 2026-08-20, so a later patch may have changed
+  some HPs. Corrections are made by hand. (Settled 2026-12-02: the owner confirmed the list of 44 nodes.)
 - **Damage outside IP 350 – 650:** the fit is only checked inside the observed range.
 - **The multiplier's form:** GDAT-7 assumes a percentage applied after `damage()`, and
   GDAT-9 adds several multiplier buffs together. If the patch multiplies them, or applies
@@ -264,3 +298,6 @@ IP 685, damage 25 and **8 hits**. The node HP is still a placeholder.
 - 2026-12-02 — the owner supplied damage observations and confirmed that hardness doesn't affect
   damage. The shipped formula is now `linear-floor` (⌊2.9 + IP/30⌋), and the worked check was
   recomputed. This is a data change; no AC changed.
+- 2026-12-02 — real node values (GDAT-8): 44 nodes from gaming.tools replace the 14 placeholders,
+  marked `community`. Silver, aurum and yew removed. One-time import approved by the owner, who
+  confirmed the list. Plans for automatic fetching dropped.

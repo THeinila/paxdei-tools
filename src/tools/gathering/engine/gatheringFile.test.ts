@@ -74,28 +74,62 @@ describe("GDAT-8 placeholder values", () => {
     ]);
   });
 
-  it("GDAT-8: nodes and buffs are the spec's placeholders, all marked placeholder", () => {
-    expect(data.nodes.map((n) => [n.id, n.profession, n.hardness, n.hp])).toEqual([
-      ["node_rock_limestone", "mining", 0, 80],
-      ["node_rock_granite", "mining", 1, 120],
-      ["node_ore_copper", "mining", 1, 120],
-      ["node_ore_tin", "mining", 1, 120],
-      ["node_ore_iron_impure", "mining", 1, 150],
-      ["node_ore_iron", "mining", 2, 200],
-      ["node_ore_silver", "mining", 3, 260],
-      ["node_ore_iron_pure", "mining", 3, 280],
-      ["node_ore_gold", "mining", 4, 350],
-      ["node_tree_birch", "woodcutting", 0, 100],
-      ["node_tree_beech", "woodcutting", 1, 160],
-      ["node_tree_oak", "woodcutting", 2, 240],
-      ["node_tree_hawthorn", "woodcutting", 3, 320],
-      ["node_tree_yew", "woodcutting", 4, 420],
+  it("GDAT-8: nodes are the spec's imported values, all marked community", () => {
+    expect(data.nodes.map((n) => [n.id, n.name, n.profession, n.hardness, n.hp])).toEqual([
+      ["node_ore_copper", "Copper Deposit", "mining", 0, 60],
+      ["node_rock_gneiss", "Gneiss Deposit", "mining", 0, 54],
+      ["node_ore_tin", "Tin Deposit", "mining", 0, 30],
+      ["node_ore_iron_impure", "Impure Iron Deposit", "mining", 1, 90],
+      ["node_rock_limestone", "Limestone Deposit", "mining", 1, 70],
+      ["node_ore_iron", "Iron Deposit", "mining", 2, 175],
+      ["node_rock_granite", "Granite Deposit", "mining", 3, 440],
+      ["node_ore_iron_pure", "Pure Iron Deposit", "mining", 3, 396],
+      ["node_tree_beech_sapling_18", "Beech Sapling Tree (18 HP)", "woodcutting", 0, 18],
+      ["node_tree_beech_sapling_31", "Beech Sapling Tree (31 HP)", "woodcutting", 0, 31],
+      ["node_tree_birch_sapling", "Birch Sapling Tree", "woodcutting", 0, 18],
+      ["node_tree_beech_107", "Beech Tree (107 HP)", "woodcutting", 1, 107],
+      ["node_tree_beech_77", "Beech Tree (77 HP)", "woodcutting", 1, 77],
+      ["node_tree_beech_87", "Beech Tree (87 HP)", "woodcutting", 1, 87],
+      ["node_tree_birch_77", "Birch Tree (77 HP)", "woodcutting", 1, 77],
+      ["node_tree_birch_87", "Birch Tree (87 HP)", "woodcutting", 1, 87],
+      ["node_tree_small_snag_22", "Small Snag Tree (22 HP)", "woodcutting", 1, 22],
+      ["node_tree_small_snag_36", "Small Snag Tree (36 HP)", "woodcutting", 1, 36],
+      ["node_tree_hawthorn_sapling", "Hawthorn Sapling Tree", "woodcutting", 2, 21],
+      ["node_tree_oak_sapling_46", "Oak Sapling Tree (46 HP)", "woodcutting", 2, 46],
+      ["node_tree_oak_sapling_67", "Oak Sapling Tree (67 HP)", "woodcutting", 2, 67],
+      ["node_tree_old_silver_fir", "Old Silver Fir Tree", "woodcutting", 2, 107],
+      ["node_tree_old_twisted_hawthorn", "Old Twisted Hawthorn Tree", "woodcutting", 2, 36],
+      ["node_tree_silver_fir_sapling_46", "Silver Fir Sapling Tree (46 HP)", "woodcutting", 2, 46],
+      ["node_tree_silver_fir_sapling_67", "Silver Fir Sapling Tree (67 HP)", "woodcutting", 2, 67],
+      ["node_tree_silver_fir", "Silver Fir Tree", "woodcutting", 2, 107],
+      ["node_tree_small_twisted_hawthorn", "Small Twisted Hawthorn Tree", "woodcutting", 2, 21],
+      ["node_tree_snag", "Snag Tree", "woodcutting", 2, 102],
+      ["node_tree_twisted_hawthorn", "Twisted Hawthorn Tree", "woodcutting", 2, 36],
+      ["node_tree_gloomy_pine_sapling", "Gloomy Pine Sapling Tree", "woodcutting", 3, 41],
+      ["node_tree_gloomy_pine", "Gloomy Pine Tree", "woodcutting", 3, 88],
+      ["node_tree_gnarled_juniper", "Gnarled Juniper Tree", "woodcutting", 3, 105],
+      ["node_tree_hawthorn", "Hawthorn Tree", "woodcutting", 3, 30],
+      ["node_tree_juniper_sapling", "Juniper Sapling Tree", "woodcutting", 3, 30],
+      ["node_tree_juniper", "Juniper Tree", "woodcutting", 3, 53],
+      ["node_tree_oak_117", "Oak Tree (117 HP)", "woodcutting", 3, 117],
+      ["node_tree_oak_122", "Oak Tree (122 HP)", "woodcutting", 3, 122],
+      ["node_tree_old_gloomy_pine", "Old Gloomy Pine Tree", "woodcutting", 3, 117],
+      ["node_tree_old_hawthorn", "Old Hawthorn Tree", "woodcutting", 3, 30],
+      ["node_tree_tortured_oak_124", "Tortured Oak Tree (124 HP)", "woodcutting", 4, 124],
+      ["node_tree_tortured_oak_131", "Tortured Oak Tree (131 HP)", "woodcutting", 4, 131],
+      ["node_tree_tortured_oakling", "Tortured Oakling Tree", "woodcutting", 4, 33],
+      ["node_tree_wisptree", "Wisptree Tree", "woodcutting", 4, 131],
+      ["node_tree_young_wisptree", "Young Wisptree Tree", "woodcutting", 4, 85],
     ]);
+    for (const n of data.nodes) expect(n.source, n.id).toBe("community");
+  });
+
+  it("GDAT-8: buffs are the spec's placeholders, all marked placeholder", () => {
     expect(data.buffs.map((b) => [b.id, b.skillBonus, b.damageMultiplierPct ?? 0])).toEqual([
       ["buff_skill_plus_one", 1, 0],
       ["buff_planned_multiplier", 0, 10],
     ]);
-    for (const e of [...data.nodes, ...data.buffs]) expect(e.source, e.id).toBe("placeholder");
+    for (const e of data.buffs) expect(e.source, e.id).toBe("placeholder");
   });
 
   it("GDAT-8: a tool is marked community only when every value in it has a source", () => {

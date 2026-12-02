@@ -398,130 +398,400 @@
   ],
   "nodes": [
     {
-      "id": "node_rock_limestone",
-      "name": "Limestone",
+      "id": "node_ore_copper",
+      "name": "Copper Deposit",
       "profession": "mining",
       "hardness": 0,
-      "hp": 80,
-      "source": "placeholder",
-      "note": "Invented HP and hardness, pending in-game values."
+      "hp": 60,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20); 2 variants."
     },
     {
-      "id": "node_rock_granite",
-      "name": "Granite",
+      "id": "node_rock_gneiss",
+      "name": "Gneiss Deposit",
       "profession": "mining",
-      "hardness": 1,
-      "hp": 120,
-      "source": "placeholder",
-      "note": "Invented HP and hardness, pending in-game values."
-    },
-    {
-      "id": "node_ore_copper",
-      "name": "Copper Ore",
-      "profession": "mining",
-      "hardness": 1,
-      "hp": 120,
-      "source": "placeholder",
-      "note": "Invented HP and hardness, pending in-game values."
+      "hardness": 0,
+      "hp": 54,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20)."
     },
     {
       "id": "node_ore_tin",
-      "name": "Tin Ore",
+      "name": "Tin Deposit",
       "profession": "mining",
-      "hardness": 1,
-      "hp": 120,
-      "source": "placeholder",
-      "note": "Invented HP and hardness, pending in-game values."
+      "hardness": 0,
+      "hp": 30,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20); 2 variants."
     },
     {
       "id": "node_ore_iron_impure",
-      "name": "Impure Iron Ore",
+      "name": "Impure Iron Deposit",
       "profession": "mining",
       "hardness": 1,
-      "hp": 150,
-      "source": "placeholder",
-      "note": "Invented HP and hardness, pending in-game values."
+      "hp": 90,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20); 2 variants."
+    },
+    {
+      "id": "node_rock_limestone",
+      "name": "Limestone Deposit",
+      "profession": "mining",
+      "hardness": 1,
+      "hp": 70,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20)."
     },
     {
       "id": "node_ore_iron",
-      "name": "Iron Ore",
+      "name": "Iron Deposit",
       "profession": "mining",
       "hardness": 2,
-      "hp": 200,
-      "source": "placeholder",
-      "note": "Invented HP and hardness, pending in-game values."
+      "hp": 175,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20); 2 variants."
     },
     {
-      "id": "node_ore_silver",
-      "name": "Silver Ore",
+      "id": "node_rock_granite",
+      "name": "Granite Deposit",
       "profession": "mining",
       "hardness": 3,
-      "hp": 260,
-      "source": "placeholder",
-      "note": "Invented HP and hardness, pending in-game values."
+      "hp": 440,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20)."
     },
     {
       "id": "node_ore_iron_pure",
-      "name": "Pure Iron Ore",
+      "name": "Pure Iron Deposit",
       "profession": "mining",
       "hardness": 3,
-      "hp": 280,
-      "source": "placeholder",
-      "note": "Invented HP and hardness, pending in-game values."
+      "hp": 396,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20); 2 variants."
     },
     {
-      "id": "node_ore_gold",
-      "name": "Aurum Ore",
-      "profession": "mining",
-      "hardness": 4,
-      "hp": 350,
-      "source": "placeholder",
-      "note": "Invented HP and hardness, pending in-game values."
-    },
-    {
-      "id": "node_tree_birch",
-      "name": "Birch",
+      "id": "node_tree_beech_sapling_18",
+      "name": "Beech Sapling Tree (18 HP)",
       "profession": "woodcutting",
       "hardness": 0,
-      "hp": 100,
-      "source": "placeholder",
-      "note": "Invented HP and hardness, pending in-game values."
+      "hp": 18,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20)."
     },
     {
-      "id": "node_tree_beech",
-      "name": "Beech",
+      "id": "node_tree_beech_sapling_31",
+      "name": "Beech Sapling Tree (31 HP)",
+      "profession": "woodcutting",
+      "hardness": 0,
+      "hp": 31,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20)."
+    },
+    {
+      "id": "node_tree_birch_sapling",
+      "name": "Birch Sapling Tree",
+      "profession": "woodcutting",
+      "hardness": 0,
+      "hp": 18,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20); 2 variants."
+    },
+    {
+      "id": "node_tree_beech_107",
+      "name": "Beech Tree (107 HP)",
       "profession": "woodcutting",
       "hardness": 1,
-      "hp": 160,
-      "source": "placeholder",
-      "note": "Invented HP and hardness, pending in-game values."
+      "hp": 107,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20)."
     },
     {
-      "id": "node_tree_oak",
-      "name": "Oak",
+      "id": "node_tree_beech_77",
+      "name": "Beech Tree (77 HP)",
+      "profession": "woodcutting",
+      "hardness": 1,
+      "hp": 77,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20); 2 variants."
+    },
+    {
+      "id": "node_tree_beech_87",
+      "name": "Beech Tree (87 HP)",
+      "profession": "woodcutting",
+      "hardness": 1,
+      "hp": 87,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20)."
+    },
+    {
+      "id": "node_tree_birch_77",
+      "name": "Birch Tree (77 HP)",
+      "profession": "woodcutting",
+      "hardness": 1,
+      "hp": 77,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20)."
+    },
+    {
+      "id": "node_tree_birch_87",
+      "name": "Birch Tree (87 HP)",
+      "profession": "woodcutting",
+      "hardness": 1,
+      "hp": 87,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20)."
+    },
+    {
+      "id": "node_tree_small_snag_22",
+      "name": "Small Snag Tree (22 HP)",
+      "profession": "woodcutting",
+      "hardness": 1,
+      "hp": 22,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20)."
+    },
+    {
+      "id": "node_tree_small_snag_36",
+      "name": "Small Snag Tree (36 HP)",
+      "profession": "woodcutting",
+      "hardness": 1,
+      "hp": 36,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20)."
+    },
+    {
+      "id": "node_tree_hawthorn_sapling",
+      "name": "Hawthorn Sapling Tree",
       "profession": "woodcutting",
       "hardness": 2,
-      "hp": 240,
-      "source": "placeholder",
-      "note": "Invented HP and hardness, pending in-game values."
+      "hp": 21,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20)."
+    },
+    {
+      "id": "node_tree_oak_sapling_46",
+      "name": "Oak Sapling Tree (46 HP)",
+      "profession": "woodcutting",
+      "hardness": 2,
+      "hp": 46,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20)."
+    },
+    {
+      "id": "node_tree_oak_sapling_67",
+      "name": "Oak Sapling Tree (67 HP)",
+      "profession": "woodcutting",
+      "hardness": 2,
+      "hp": 67,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20)."
+    },
+    {
+      "id": "node_tree_old_silver_fir",
+      "name": "Old Silver Fir Tree",
+      "profession": "woodcutting",
+      "hardness": 2,
+      "hp": 107,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20); 4 variants."
+    },
+    {
+      "id": "node_tree_old_twisted_hawthorn",
+      "name": "Old Twisted Hawthorn Tree",
+      "profession": "woodcutting",
+      "hardness": 2,
+      "hp": 36,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20)."
+    },
+    {
+      "id": "node_tree_silver_fir_sapling_46",
+      "name": "Silver Fir Sapling Tree (46 HP)",
+      "profession": "woodcutting",
+      "hardness": 2,
+      "hp": 46,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20)."
+    },
+    {
+      "id": "node_tree_silver_fir_sapling_67",
+      "name": "Silver Fir Sapling Tree (67 HP)",
+      "profession": "woodcutting",
+      "hardness": 2,
+      "hp": 67,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20)."
+    },
+    {
+      "id": "node_tree_silver_fir",
+      "name": "Silver Fir Tree",
+      "profession": "woodcutting",
+      "hardness": 2,
+      "hp": 107,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20); 4 variants."
+    },
+    {
+      "id": "node_tree_small_twisted_hawthorn",
+      "name": "Small Twisted Hawthorn Tree",
+      "profession": "woodcutting",
+      "hardness": 2,
+      "hp": 21,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20)."
+    },
+    {
+      "id": "node_tree_snag",
+      "name": "Snag Tree",
+      "profession": "woodcutting",
+      "hardness": 2,
+      "hp": 102,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20); 2 variants."
+    },
+    {
+      "id": "node_tree_twisted_hawthorn",
+      "name": "Twisted Hawthorn Tree",
+      "profession": "woodcutting",
+      "hardness": 2,
+      "hp": 36,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20)."
+    },
+    {
+      "id": "node_tree_gloomy_pine_sapling",
+      "name": "Gloomy Pine Sapling Tree",
+      "profession": "woodcutting",
+      "hardness": 3,
+      "hp": 41,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20); 2 variants."
+    },
+    {
+      "id": "node_tree_gloomy_pine",
+      "name": "Gloomy Pine Tree",
+      "profession": "woodcutting",
+      "hardness": 3,
+      "hp": 88,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20); 4 variants."
+    },
+    {
+      "id": "node_tree_gnarled_juniper",
+      "name": "Gnarled Juniper Tree",
+      "profession": "woodcutting",
+      "hardness": 3,
+      "hp": 105,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20)."
     },
     {
       "id": "node_tree_hawthorn",
-      "name": "Hawthorn",
+      "name": "Hawthorn Tree",
       "profession": "woodcutting",
       "hardness": 3,
-      "hp": 320,
-      "source": "placeholder",
-      "note": "Invented HP and hardness, pending in-game values."
+      "hp": 30,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20)."
     },
     {
-      "id": "node_tree_yew",
-      "name": "Yew",
+      "id": "node_tree_juniper_sapling",
+      "name": "Juniper Sapling Tree",
+      "profession": "woodcutting",
+      "hardness": 3,
+      "hp": 30,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20)."
+    },
+    {
+      "id": "node_tree_juniper",
+      "name": "Juniper Tree",
+      "profession": "woodcutting",
+      "hardness": 3,
+      "hp": 53,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20)."
+    },
+    {
+      "id": "node_tree_oak_117",
+      "name": "Oak Tree (117 HP)",
+      "profession": "woodcutting",
+      "hardness": 3,
+      "hp": 117,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20); 2 variants."
+    },
+    {
+      "id": "node_tree_oak_122",
+      "name": "Oak Tree (122 HP)",
+      "profession": "woodcutting",
+      "hardness": 3,
+      "hp": 122,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20); 2 variants."
+    },
+    {
+      "id": "node_tree_old_gloomy_pine",
+      "name": "Old Gloomy Pine Tree",
+      "profession": "woodcutting",
+      "hardness": 3,
+      "hp": 117,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20); 4 variants."
+    },
+    {
+      "id": "node_tree_old_hawthorn",
+      "name": "Old Hawthorn Tree",
+      "profession": "woodcutting",
+      "hardness": 3,
+      "hp": 30,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20)."
+    },
+    {
+      "id": "node_tree_tortured_oak_124",
+      "name": "Tortured Oak Tree (124 HP)",
       "profession": "woodcutting",
       "hardness": 4,
-      "hp": 420,
-      "source": "placeholder",
-      "note": "Invented HP and hardness, pending in-game values."
+      "hp": 124,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20); 2 variants."
+    },
+    {
+      "id": "node_tree_tortured_oak_131",
+      "name": "Tortured Oak Tree (131 HP)",
+      "profession": "woodcutting",
+      "hardness": 4,
+      "hp": 131,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20); 2 variants."
+    },
+    {
+      "id": "node_tree_tortured_oakling",
+      "name": "Tortured Oakling Tree",
+      "profession": "woodcutting",
+      "hardness": 4,
+      "hp": 33,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20); 2 variants."
+    },
+    {
+      "id": "node_tree_wisptree",
+      "name": "Wisptree Tree",
+      "profession": "woodcutting",
+      "hardness": 4,
+      "hp": 131,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20)."
+    },
+    {
+      "id": "node_tree_young_wisptree",
+      "name": "Young Wisptree Tree",
+      "profession": "woodcutting",
+      "hardness": 4,
+      "hp": 85,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20)."
     }
   ],
   "buffs": [

@@ -2,7 +2,7 @@
 Updated: 2026-11-30 · For: [gathering epic](../epics/gathering/epic.md)
 
 This note gathers what public sources say about mining and woodcutting damage in Pax Dei,
-as input to the Gathering Optimizer. **No source gives node HP or an exact damage formula.**
+as input to the Gathering Optimizer. **No source gives an exact damage formula.**
 Every number below is unverified until it's checked in game. The optimizer's data file
 ([gathering-data spec](../features/gathering-data/spec.md)) labels each value with where it
 came from.
@@ -102,7 +102,8 @@ per-IP damage range.
    enchantment + blessing"
    ([Steam discussion](https://steamcommunity.com/app/1995520/discussions/0/4625854155552990420)).
    It predates the hardness / damage split and is probably stale.
-2. **Node HP and hardness** for each ore, stone and tree type.
+2. **Node HP and hardness** (answered 2026-12-02: one-time import, listed in the
+   [gathering-data spec](../features/gathering-data/spec.md#placeholder-values)).
 3. **How much IP each skill level adds,** and how much each skill buff adds.
 4. **The planned damage multiplier's** size and form.
 
