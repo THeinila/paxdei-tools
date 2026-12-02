@@ -211,8 +211,8 @@ IV +125 (`item_enchanting_consumable_tier_1…4`).
 
 **Nodes** (every value *community*: imported once by hand, on 2026-12-02, from the gaming.tools
 files `trees.d.json` and `mineables.d.json` dated 2026-08-20). Ids are our own. Source variants
-with the same name, hardness and HP are one node, and "(Quarry)" variants merge with the plain
-deposit. Where one name has several HPs, the name carries the HP. Silver, aurum and yew have
+with the same name are one node with the highest HP among them, and "(Quarry)" variants merge
+with the plain deposit. Silver, aurum and yew have
 no nodes in the game (owner, 2026-12-02).
 
 | Profession | Node id | Name | Hardness | HP |
@@ -225,23 +225,16 @@ no nodes in the game (owner, 2026-12-02).
 | mining | `node_ore_iron` | Iron Deposit | 2 | 175 |
 | mining | `node_rock_granite` | Granite Deposit | 3 | 440 |
 | mining | `node_ore_iron_pure` | Pure Iron Deposit | 3 | 396 |
-| woodcutting | `node_tree_beech_sapling_18` | Beech Sapling Tree (18 HP) | 0 | 18 |
-| woodcutting | `node_tree_beech_sapling_31` | Beech Sapling Tree (31 HP) | 0 | 31 |
+| woodcutting | `node_tree_beech_sapling` | Beech Sapling Tree | 0 | 31 |
 | woodcutting | `node_tree_birch_sapling` | Birch Sapling Tree | 0 | 18 |
-| woodcutting | `node_tree_beech_107` | Beech Tree (107 HP) | 1 | 107 |
-| woodcutting | `node_tree_beech_77` | Beech Tree (77 HP) | 1 | 77 |
-| woodcutting | `node_tree_beech_87` | Beech Tree (87 HP) | 1 | 87 |
-| woodcutting | `node_tree_birch_77` | Birch Tree (77 HP) | 1 | 77 |
-| woodcutting | `node_tree_birch_87` | Birch Tree (87 HP) | 1 | 87 |
-| woodcutting | `node_tree_small_snag_22` | Small Snag Tree (22 HP) | 1 | 22 |
-| woodcutting | `node_tree_small_snag_36` | Small Snag Tree (36 HP) | 1 | 36 |
+| woodcutting | `node_tree_beech` | Beech Tree | 1 | 107 |
+| woodcutting | `node_tree_birch` | Birch Tree | 1 | 87 |
+| woodcutting | `node_tree_small_snag` | Small Snag Tree | 1 | 36 |
 | woodcutting | `node_tree_hawthorn_sapling` | Hawthorn Sapling Tree | 2 | 21 |
-| woodcutting | `node_tree_oak_sapling_46` | Oak Sapling Tree (46 HP) | 2 | 46 |
-| woodcutting | `node_tree_oak_sapling_67` | Oak Sapling Tree (67 HP) | 2 | 67 |
+| woodcutting | `node_tree_oak_sapling` | Oak Sapling Tree | 2 | 67 |
 | woodcutting | `node_tree_old_silver_fir` | Old Silver Fir Tree | 2 | 107 |
 | woodcutting | `node_tree_old_twisted_hawthorn` | Old Twisted Hawthorn Tree | 2 | 36 |
-| woodcutting | `node_tree_silver_fir_sapling_46` | Silver Fir Sapling Tree (46 HP) | 2 | 46 |
-| woodcutting | `node_tree_silver_fir_sapling_67` | Silver Fir Sapling Tree (67 HP) | 2 | 67 |
+| woodcutting | `node_tree_silver_fir_sapling` | Silver Fir Sapling Tree | 2 | 67 |
 | woodcutting | `node_tree_silver_fir` | Silver Fir Tree | 2 | 107 |
 | woodcutting | `node_tree_small_twisted_hawthorn` | Small Twisted Hawthorn Tree | 2 | 21 |
 | woodcutting | `node_tree_snag` | Snag Tree | 2 | 102 |
@@ -252,12 +245,10 @@ no nodes in the game (owner, 2026-12-02).
 | woodcutting | `node_tree_hawthorn` | Hawthorn Tree | 3 | 30 |
 | woodcutting | `node_tree_juniper_sapling` | Juniper Sapling Tree | 3 | 30 |
 | woodcutting | `node_tree_juniper` | Juniper Tree | 3 | 53 |
-| woodcutting | `node_tree_oak_117` | Oak Tree (117 HP) | 3 | 117 |
-| woodcutting | `node_tree_oak_122` | Oak Tree (122 HP) | 3 | 122 |
+| woodcutting | `node_tree_oak` | Oak Tree | 3 | 122 |
 | woodcutting | `node_tree_old_gloomy_pine` | Old Gloomy Pine Tree | 3 | 117 |
 | woodcutting | `node_tree_old_hawthorn` | Old Hawthorn Tree | 3 | 30 |
-| woodcutting | `node_tree_tortured_oak_124` | Tortured Oak Tree (124 HP) | 4 | 124 |
-| woodcutting | `node_tree_tortured_oak_131` | Tortured Oak Tree (131 HP) | 4 | 131 |
+| woodcutting | `node_tree_tortured_oak` | Tortured Oak Tree | 4 | 131 |
 | woodcutting | `node_tree_tortured_oakling` | Tortured Oakling Tree | 4 | 33 |
 | woodcutting | `node_tree_wisptree` | Wisptree Tree | 4 | 131 |
 | woodcutting | `node_tree_young_wisptree` | Young Wisptree Tree | 4 | 85 |
@@ -270,7 +261,7 @@ IP 685, damage 25 and **7 hits**.
 - **Skill IP:** how effective skill turns into IP. (Settled 2026-12-02: the IP in the
   observations is the total, tool + oil + skill, as GDAT-6 has it.)
 - **Node values:** the source files are from 2026-08-20, so a later patch may have changed
-  some HPs. Corrections are made by hand. (Settled 2026-12-02: the owner confirmed the list of 44 nodes.)
+  some HPs. Corrections are made by hand. (Settled 2026-12-02: the owner confirmed the list.)
 - **Damage outside IP 350 – 650:** the fit is only checked inside the observed range.
 - **The multiplier's form:** GDAT-7 assumes a percentage applied after `damage()`, and
   GDAT-9 adds several multiplier buffs together. If the patch multiplies them, or applies
@@ -301,3 +292,5 @@ IP 685, damage 25 and **7 hits**.
 - 2026-12-02 — real node values (GDAT-8): 44 nodes from gaming.tools replace the 14 placeholders,
   marked `community`. Silver, aurum and yew removed. One-time import approved by the owner, who
   confirmed the list. Plans for automatic fetching dropped.
+- 2026-12-02 — nodes with the same name merged into the one with the highest HP, at the owner's
+  request (GDAT-8): 44 nodes became 35.

@@ -829,19 +829,6 @@ input[type="number"] {
 .gath-node strong {
   color: var(--text);
 }
-.gath-marker {
-  border: 1px solid currentColor;
-  border-radius: 4px;
-  padding: 0 4px;
-  font-size: 10px;
-  cursor: help;
-}
-.gath-marker.placeholder {
-  color: var(--danger);
-}
-.gath-marker.community {
-  color: var(--muted);
-}
 .gath-owned {
   border: 1px solid var(--border);
   border-radius: 8px;

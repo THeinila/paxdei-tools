@@ -177,31 +177,16 @@ describe("GATH-10 skill input", () => {
   });
 });
 
-describe("GATH-11 placeholder markers", () => {
-  it("GATH-11: a banner and per-value markers when the node is a placeholder", () => {
-    open();
-    choose("Node", "ore");
-    expect(screen.getByText("Some values are placeholders. Hit counts may differ in game.")).toBeTruthy();
-    const markers = document.querySelectorAll(".gath-node .gath-marker");
-    expect([...markers].map((m) => m.textContent)).toEqual(["placeholder", "placeholder"]);
-    expect(markers[0]!.getAttribute("title")).toBe("guessed HP");
-  });
-
-  it("GATH-11: community values say unverified, with no banner", () => {
+describe("GATH-17 no provenance labels", () => {
+  it("GATH-17: no banner or label for placeholder or community values, and the footer shows only the date", () => {
     const d = fixtureData();
-    open({ ...d, formula: { ...d.formula, source: "in-game" } });
-    choose("Node", "rock"); // community
-    expect(screen.queryByText(/Some values are placeholders/)).toBeNull();
-    expect([...document.querySelectorAll(".gath-node .gath-marker")].map((m) => m.textContent)).toEqual([
-      "unverified",
-      "unverified",
-    ]);
-  });
-
-  it("GATH-11: a placeholder formula alone shows the banner", () => {
-    open();
-    choose("Node", "rock");
-    expect(screen.getByText("Some values are placeholders. Hit counts may differ in game.")).toBeTruthy();
+    const { container } = open({ ...d, meta: { ...d.meta, gameVersion: "placeholder version" } });
+    for (const node of ["ore", "rock"]) { // placeholder, community
+      choose("Node", node);
+      choose("Buff buff", "buff_plus"); // placeholder
+      expect(container.textContent).not.toMatch(/placeholder|unverified/i);
+    }
+    expect(screen.getByText(`Data updated ${d.meta.updated}`)).toBeTruthy();
   });
 });
 
@@ -310,13 +295,6 @@ describe("GATH-16 named buffs", () => {
     open();
     type("Custom skill bonus", "35");
     expect(input("Custom skill bonus").value).toBe("20");
-  });
-
-  it("GATH-16: placeholder buffs carry the placeholder marker", () => {
-    open();
-    choose("Buff buff", "buff_plus");
-    const marker = select("Buff buff").closest("label")!.querySelector(".gath-marker");
-    expect(marker?.textContent).toBe("placeholder");
   });
 });
 

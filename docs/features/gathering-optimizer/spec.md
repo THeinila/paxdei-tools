@@ -40,10 +40,9 @@ Shown with an example node of HP 200 and hardness 2 (not a real node), skill 24,
 
 ```
 ┌ Mining | Woodcutting ┐
-Node  [Example ▾]           HP 200 (placeholder) · Hardness 2 (placeholder)
+Node  [Example ▾]           HP 200 · Hardness 2
 Skill [ 24 ]   Buff [ none ▾ ]   Custom [ +0 ]     → effective skill 24
 [ ] Only what I own  (tools ☐☐☐ … oils ☐☐☐☐)
-⚠ Some values are placeholders. Hit counts may differ in game.
 
 Hits │ Needs IP │ Lowest-IP combo                          │ IP
  19  │   243    │ Iron Pickaxe                             │ 260 (+17)
@@ -62,7 +61,7 @@ Recomputed on 2026-12-02 with the `linear-floor` damage formula (GDAT-8). No com
 
 ## Scope
 In: the `/gathering` route and its landing card, the inputs, the ladder, the best row, the
-out-of-reach row, empty states, placeholder markers and remembered inputs.
+out-of-reach row, empty states and remembered inputs.
 Out: the multi-node matrix (GMAT), stamina and durability, sharing inputs by link.
 
 ## Acceptance criteria
@@ -143,12 +142,8 @@ Then it's a whole number from 0 to `meta.maxSkill` (40, the normal cap). Out-of-
 are clamped, and a blank counts as 0. Skill is kept per profession. Buffs can still lift the
 effective skill above the cap (GDAT-9).
 
-### GATH-11: Placeholder values are marked
-Given the formula, or the shown node's HP or hardness, has `source: "placeholder"` (GDAT-3),
-When the page is shown,
-Then a banner reads "Some values are placeholders. Hit counts may differ in game." Each
-placeholder node value carries a "placeholder" marker, with its `note` as a tooltip.
-`community` values carry an "unverified" marker instead, and no banner.
+### ~~GATH-11~~: Placeholder values are marked (withdrawn)
+Withdrawn 2026-12-02 by the owner; replaced by GATH-17.
 
 ### GATH-12: "Only what I own" limits the combos to ticked items
 Given the "Only what I own" toggle, off by default,
@@ -185,7 +180,13 @@ and those buffs by name with their effect ("+5 skill", "+10 % damage"). Choosing
 replaces the slot's previous choice. A **Custom** field takes a whole-number skill bonus
 from 0 to 20 (clamped, blank = 0), kept per profession, for buffs the data doesn't list yet.
 Next to the skill field, the effective skill reads "→ effective skill e" (GDAT-9), and it
-may exceed 40. A buff marked `placeholder` carries the placeholder marker (GATH-11).
+may exceed 40.
+
+### GATH-17: Values are shown without provenance labels
+Given a formula, node or buff of any `source` (GDAT-3),
+When the page is shown,
+Then no banner or label says "placeholder" or "unverified", and the footer shows only the date
+the data was updated. The `source` stays in the data file.
 
 ## Non-functional requirements
 
@@ -227,3 +228,5 @@ The combo name wraps under the hit count when it has to.
 - 2026-11-30 — changed after code review, awaiting re-approval: the threshold search reaches at
   least the strongest usable combo's IP (GATH-3, GATH-8), so a combo above `meta.ipCap` no
   longer shows its own IP as Needs IP.
+- 2026-12-02 — at the owner's request, the placeholder and unverified labels and the banner are
+  gone (GATH-11 withdrawn, new GATH-17, GATH-16 no longer marks buffs).

@@ -9,7 +9,7 @@ import { buffSlotsFor, nodesFor } from "./engine/catalog.ts";
 import { validateGatheringData } from "./engine/data.ts";
 import { buildLadder, type Combo, type Ladder } from "./engine/ladder.ts";
 import { buffEffects } from "./engine/model.ts";
-import type { Buff, GatheringData, Profession, Provenance } from "./engine/types.ts";
+import type { Buff, GatheringData, Profession } from "./engine/types.ts";
 import {
   clampInt,
   MAX_CUSTOM_BONUS,
@@ -24,16 +24,6 @@ const PROFESSION_LABEL: Record<Profession, string> = { mining: "Mining", woodcut
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 const comboName = (c: Combo) => c.tool.name + (c.oil ? ` + ${c.oil.name}` : "");
-
-/** GATH-11: "placeholder" or "unverified" next to a value, with its note as a tooltip. */
-function Marker({ of }: { of: Provenance }) {
-  if (of.source !== "placeholder" && of.source !== "community") return null;
-  return (
-    <span className={`gath-marker ${of.source}`} title={of.note}>
-      {of.source === "placeholder" ? "placeholder" : "unverified"}
-    </span>
-  );
-}
 
 /** GATH-16: "+5 skill", "+10 % damage". */
 function buffEffect(b: Buff): string {
@@ -154,9 +144,6 @@ export function GatheringView({ data }: { data: GatheringData }) {
     [data, node, mine.skill, effects.effectiveSkill, effects.multiplierPct, prefs.ownedOnly, prefs.ownedTools, prefs.ownedOils],
   );
 
-  // GATH-11: the banner is for placeholders only; community values just get a marker.
-  const showBanner = data.formula.source === "placeholder" || node?.source === "placeholder";
-
   return (
     <div className="gathering">
       <div className="tool-header">
@@ -164,8 +151,6 @@ export function GatheringView({ data }: { data: GatheringData }) {
           Gathering Optimizer {version && <span className="tool-version">v{version}</span>}
         </h1>
       </div>
-
-      {showBanner && <div className="warning">Some values are placeholders. Hit counts may differ in game.</div>}
 
       <section className="panel gath-inputs">
         <div className="seg" role="group" aria-label="Profession">
@@ -195,8 +180,7 @@ export function GatheringView({ data }: { data: GatheringData }) {
           </label>
           {node && (
             <div className="gath-node">
-              <strong>{node.name}</strong> · HP {node.hp} <Marker of={node} /> · Hardness {node.hardness}{" "}
-              <Marker of={node} />
+              <strong>{node.name}</strong> · HP {node.hp} · Hardness {node.hardness}
             </div>
           )}
         </div>
@@ -233,7 +217,6 @@ export function GatheringView({ data }: { data: GatheringData }) {
                     </option>
                   ))}
                 </select>
-                {chosen && <Marker of={chosen} />}
               </label>
             );
           })}
@@ -301,7 +284,7 @@ export function GatheringView({ data }: { data: GatheringData }) {
       </section>
 
       <p className="hint">
-        Game data: {data.meta.gameVersion} · updated {data.meta.updated}
+        Data updated {data.meta.updated}
       </p>
     </div>
   );

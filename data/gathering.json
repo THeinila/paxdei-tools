@@ -470,22 +470,13 @@
       "note": "HP and hardness from gaming.tools (2026-08-20); 2 variants."
     },
     {
-      "id": "node_tree_beech_sapling_18",
-      "name": "Beech Sapling Tree (18 HP)",
-      "profession": "woodcutting",
-      "hardness": 0,
-      "hp": 18,
-      "source": "community",
-      "note": "HP and hardness from gaming.tools (2026-08-20)."
-    },
-    {
-      "id": "node_tree_beech_sapling_31",
-      "name": "Beech Sapling Tree (31 HP)",
+      "id": "node_tree_beech_sapling",
+      "name": "Beech Sapling Tree",
       "profession": "woodcutting",
       "hardness": 0,
       "hp": 31,
       "source": "community",
-      "note": "HP and hardness from gaming.tools (2026-08-20)."
+      "note": "HP and hardness from gaming.tools (2026-08-20); the highest HP of this name's variants."
     },
     {
       "id": "node_tree_birch_sapling",
@@ -497,67 +488,31 @@
       "note": "HP and hardness from gaming.tools (2026-08-20); 2 variants."
     },
     {
-      "id": "node_tree_beech_107",
-      "name": "Beech Tree (107 HP)",
+      "id": "node_tree_beech",
+      "name": "Beech Tree",
       "profession": "woodcutting",
       "hardness": 1,
       "hp": 107,
       "source": "community",
-      "note": "HP and hardness from gaming.tools (2026-08-20)."
+      "note": "HP and hardness from gaming.tools (2026-08-20); the highest HP of this name's variants."
     },
     {
-      "id": "node_tree_beech_77",
-      "name": "Beech Tree (77 HP)",
-      "profession": "woodcutting",
-      "hardness": 1,
-      "hp": 77,
-      "source": "community",
-      "note": "HP and hardness from gaming.tools (2026-08-20); 2 variants."
-    },
-    {
-      "id": "node_tree_beech_87",
-      "name": "Beech Tree (87 HP)",
+      "id": "node_tree_birch",
+      "name": "Birch Tree",
       "profession": "woodcutting",
       "hardness": 1,
       "hp": 87,
       "source": "community",
-      "note": "HP and hardness from gaming.tools (2026-08-20)."
+      "note": "HP and hardness from gaming.tools (2026-08-20); the highest HP of this name's variants."
     },
     {
-      "id": "node_tree_birch_77",
-      "name": "Birch Tree (77 HP)",
-      "profession": "woodcutting",
-      "hardness": 1,
-      "hp": 77,
-      "source": "community",
-      "note": "HP and hardness from gaming.tools (2026-08-20)."
-    },
-    {
-      "id": "node_tree_birch_87",
-      "name": "Birch Tree (87 HP)",
-      "profession": "woodcutting",
-      "hardness": 1,
-      "hp": 87,
-      "source": "community",
-      "note": "HP and hardness from gaming.tools (2026-08-20)."
-    },
-    {
-      "id": "node_tree_small_snag_22",
-      "name": "Small Snag Tree (22 HP)",
-      "profession": "woodcutting",
-      "hardness": 1,
-      "hp": 22,
-      "source": "community",
-      "note": "HP and hardness from gaming.tools (2026-08-20)."
-    },
-    {
-      "id": "node_tree_small_snag_36",
-      "name": "Small Snag Tree (36 HP)",
+      "id": "node_tree_small_snag",
+      "name": "Small Snag Tree",
       "profession": "woodcutting",
       "hardness": 1,
       "hp": 36,
       "source": "community",
-      "note": "HP and hardness from gaming.tools (2026-08-20)."
+      "note": "HP and hardness from gaming.tools (2026-08-20); the highest HP of this name's variants."
     },
     {
       "id": "node_tree_hawthorn_sapling",
@@ -569,22 +524,13 @@
       "note": "HP and hardness from gaming.tools (2026-08-20)."
     },
     {
-      "id": "node_tree_oak_sapling_46",
-      "name": "Oak Sapling Tree (46 HP)",
-      "profession": "woodcutting",
-      "hardness": 2,
-      "hp": 46,
-      "source": "community",
-      "note": "HP and hardness from gaming.tools (2026-08-20)."
-    },
-    {
-      "id": "node_tree_oak_sapling_67",
-      "name": "Oak Sapling Tree (67 HP)",
+      "id": "node_tree_oak_sapling",
+      "name": "Oak Sapling Tree",
       "profession": "woodcutting",
       "hardness": 2,
       "hp": 67,
       "source": "community",
-      "note": "HP and hardness from gaming.tools (2026-08-20)."
+      "note": "HP and hardness from gaming.tools (2026-08-20); the highest HP of this name's variants."
     },
     {
       "id": "node_tree_old_silver_fir",
@@ -605,22 +551,13 @@
       "note": "HP and hardness from gaming.tools (2026-08-20)."
     },
     {
-      "id": "node_tree_silver_fir_sapling_46",
-      "name": "Silver Fir Sapling Tree (46 HP)",
-      "profession": "woodcutting",
-      "hardness": 2,
-      "hp": 46,
-      "source": "community",
-      "note": "HP and hardness from gaming.tools (2026-08-20)."
-    },
-    {
-      "id": "node_tree_silver_fir_sapling_67",
-      "name": "Silver Fir Sapling Tree (67 HP)",
+      "id": "node_tree_silver_fir_sapling",
+      "name": "Silver Fir Sapling Tree",
       "profession": "woodcutting",
       "hardness": 2,
       "hp": 67,
       "source": "community",
-      "note": "HP and hardness from gaming.tools (2026-08-20)."
+      "note": "HP and hardness from gaming.tools (2026-08-20); the highest HP of this name's variants."
     },
     {
       "id": "node_tree_silver_fir",
@@ -713,22 +650,13 @@
       "note": "HP and hardness from gaming.tools (2026-08-20)."
     },
     {
-      "id": "node_tree_oak_117",
-      "name": "Oak Tree (117 HP)",
-      "profession": "woodcutting",
-      "hardness": 3,
-      "hp": 117,
-      "source": "community",
-      "note": "HP and hardness from gaming.tools (2026-08-20); 2 variants."
-    },
-    {
-      "id": "node_tree_oak_122",
-      "name": "Oak Tree (122 HP)",
+      "id": "node_tree_oak",
+      "name": "Oak Tree",
       "profession": "woodcutting",
       "hardness": 3,
       "hp": 122,
       "source": "community",
-      "note": "HP and hardness from gaming.tools (2026-08-20); 2 variants."
+      "note": "HP and hardness from gaming.tools (2026-08-20); the highest HP of this name's variants."
     },
     {
       "id": "node_tree_old_gloomy_pine",
@@ -749,22 +677,13 @@
       "note": "HP and hardness from gaming.tools (2026-08-20)."
     },
     {
-      "id": "node_tree_tortured_oak_124",
-      "name": "Tortured Oak Tree (124 HP)",
-      "profession": "woodcutting",
-      "hardness": 4,
-      "hp": 124,
-      "source": "community",
-      "note": "HP and hardness from gaming.tools (2026-08-20); 2 variants."
-    },
-    {
-      "id": "node_tree_tortured_oak_131",
-      "name": "Tortured Oak Tree (131 HP)",
+      "id": "node_tree_tortured_oak",
+      "name": "Tortured Oak Tree",
       "profession": "woodcutting",
       "hardness": 4,
       "hp": 131,
       "source": "community",
-      "note": "HP and hardness from gaming.tools (2026-08-20); 2 variants."
+      "note": "HP and hardness from gaming.tools (2026-08-20); the highest HP of this name's variants."
     },
     {
       "id": "node_tree_tortured_oakling",

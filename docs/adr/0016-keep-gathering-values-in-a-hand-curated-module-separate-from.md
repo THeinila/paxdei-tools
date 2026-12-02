@@ -33,7 +33,7 @@ committed and reviewed like code.
 - Names are kept in two places, so a renamed item shows its old name until the file is
   edited. GDAT-2 catches id changes but not name changes. Comparing names in the same test
   is cheap, and could be added.
-- Values go stale silently after a game patch. `meta.gameVersion` and `meta.updated` are
+- Values go stale silently after a game patch. `meta.updated` is
   shown on the page so players can judge.
 
 ## Alternatives considered

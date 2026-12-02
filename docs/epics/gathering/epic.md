@@ -47,5 +47,5 @@ This is the "tool-first" view that was set aside, kept as a candidate.
 ## Open questions
 - The real skill formula and buffs ([research §5](../../research/gathering-mechanics.md)). The owner is
   researching them. Until then, the first release ships the placeholder values in
-  [GDAT](../../features/gathering-data/spec.md#placeholder-values), marked as placeholders in the data and the UI.
+  [GDAT](../../features/gathering-data/spec.md#placeholder-values), marked as placeholders in the data.
 - Settled on 2026-11-30: the name stays "Gathering Optimizer".
