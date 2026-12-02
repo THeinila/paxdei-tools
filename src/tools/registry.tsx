@@ -19,6 +19,9 @@ const withDataset = <T,>(load: () => Promise<{ default: T }>) => async () => {
 
 const Planner = lazy(withDataset(() => import("./planner/Planner.tsx")));
 const PlannerHome = lazy(withDataset(() => import("./planner/PlannerHome.tsx")));
+// The optimizer brings its own small data file and never loads the item dataset
+// (ADR 0016, GATH-N1).
+const Gathering = lazy(() => import("./gathering/Gathering.tsx"));
 
 export interface Tool {
   id: string;
@@ -57,5 +60,15 @@ export const tools: Tool[] = [
     version: "1.5.2",
     element: <PlannerHome />,
     children: [{ path: ":listId", element: <PlannerRoute /> }],
+  },
+  {
+    id: "gathering",
+    name: "Gathering Optimizer",
+    path: "/gathering",
+    blurb:
+      "Pick a mining or woodcutting node and see the fewest hits you can break it in, " +
+      "and the lowest-Item-Power tool and oil that gets you there.",
+    version: "0.1.0",
+    element: <Gathering />,
   },
 ];

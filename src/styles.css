@@ -799,6 +799,101 @@ input[type="number"] {
   margin-top: 32px;
 }
 
+/* ── Gathering Optimizer ─────────────────────────────────────────────────── */
+.gath-inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.gath-field-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.gath-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.gath-field input[type="number"] {
+  width: 64px;
+}
+.gath-node,
+.gath-effective {
+  font-size: 13px;
+  color: var(--muted);
+}
+.gath-node strong {
+  color: var(--text);
+}
+.gath-owned {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin: 0;
+}
+.gath-owned legend {
+  color: var(--muted);
+  font-size: 12px;
+}
+.gath-owned-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 4px 0;
+}
+.gath-best {
+  margin: 0 0 10px;
+  color: var(--accent);
+  font-weight: 600;
+}
+.gath-ladder {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.gath-ladder th {
+  text-align: left;
+  color: var(--muted);
+  font-weight: 600;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--border);
+}
+.gath-ladder td {
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--border);
+}
+.gath-ladder .gath-hits,
+.gath-ladder .gath-needs,
+.gath-ladder .gath-ip {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.gath-ladder .gath-ip {
+  cursor: help;
+}
+.gath-ladder tr.best td {
+  color: var(--accent);
+  font-weight: 600;
+}
+.gath-best-tag {
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  padding: 0 4px;
+  font-size: 10px;
+}
+.gath-ladder tr.gath-next td {
+  color: var(--muted);
+  font-style: italic;
+}
+.gath-none {
+  margin: 0;
+  color: var(--muted);
+}
+
 /* ── Mobile layout ───────────────────────────────────────────────────────────
    Below 640px the single-line rows can't fit their inputs/links, so each row
    breaks into two lines: item name + ×qty on top, controls on a second,
@@ -873,5 +968,48 @@ input[type="number"] {
     flex: 1 1 0;
     min-height: 36px;
     padding: 8px 6px;
+  }
+
+  /* Gathering Optimizer: inputs stack; each ladder row becomes a small grid whose
+     combo name takes its own line under the numbers (GATH-N2). */
+  .gath-inputs {
+    flex-direction: column;
+  }
+  .gath-field-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .gath-ladder thead {
+    display: none;
+  }
+  .gath-ladder,
+  .gath-ladder tbody {
+    display: block;
+  }
+  .gath-ladder tr {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 2px 10px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .gath-ladder td {
+    padding: 0;
+    border: none;
+  }
+  .gath-ladder .gath-combo {
+    grid-column: 1 / -1;
+    order: 4;
+  }
+  /* The header row is hidden, so the numbers carry their own labels. */
+  .gath-ladder .gath-hits::after {
+    content: " hits";
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .gath-ladder .gath-needs::before {
+    content: "needs IP ";
+    color: var(--muted);
+    font-weight: 400;
   }
 }

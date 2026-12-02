@@ -1,0 +1,743 @@
+{
+  "meta": {
+    "updated": "2026-12-02",
+    "gameVersion": "placeholder — not checked against a game version",
+    "maxSkill": 40,
+    "ipCap": 2000,
+    "features": {
+      "damageMultiplier": false
+    }
+  },
+  "formula": {
+    "id": "linear-floor",
+    "params": {
+      "baseDamage": 2.9,
+      "ipPerDamage": 30,
+      "ipPerSkill": 2.5
+    },
+    "source": "placeholder",
+    "note": "Damage = floor(2.9 + IP / 30), fitted to 11 in-game observations (IP 350-650, mining and woodcutting). Skill IP (2.5 per level) is still a placeholder, which keeps the formula marked as a placeholder."
+  },
+  "tools": [
+    {
+      "id": "wieldable_tool_mining_pickaxe_t0_common",
+      "name": "Stone Pickaxe",
+      "iconPath": "/images/_pd/game/inventory/icons/t_icon_wieldable_tool_mining_pickaxe_t0_common.webp",
+      "profession": "mining",
+      "tier": 0,
+      "quality": "common",
+      "itemPower": 30,
+      "hardness": 0,
+      "minSkill": 0,
+      "source": "community",
+      "note": "Item Power 30 from gaming.tools; no other stats to vary."
+    },
+    {
+      "id": "wieldable_tool_mining_pickaxe_t1_common",
+      "name": "Bronze Pickaxe",
+      "iconPath": "/images/_pd/game/inventory/icons/t_icon_wieldable_tool_mining_pickaxe_t1_common.webp",
+      "profession": "mining",
+      "tier": 1,
+      "quality": "common",
+      "itemPower": 100,
+      "hardness": 1,
+      "minSkill": 0,
+      "source": "placeholder",
+      "note": "Item Power follows tier + quality; hardness and min skill by tier. Placeholder until checked in game."
+    },
+    {
+      "id": "wieldable_tool_mining_pickaxe_t1_uncommon",
+      "name": "Polished Bronze Pickaxe",
+      "iconPath": "/images/_pd/game/inventory/icons/t_icon_wieldable_tool_mining_pickaxe_t1_uncommon.webp",
+      "profession": "mining",
+      "tier": 1,
+      "quality": "uncommon",
+      "itemPower": 200,
+      "hardness": 1,
+      "minSkill": 0,
+      "source": "placeholder",
+      "note": "Item Power follows tier + quality; hardness and min skill by tier. Placeholder until checked in game."
+    },
+    {
+      "id": "wieldable_tool_mining_pickaxe_t1_rare",
+      "name": "Honed Bronze Pickaxe",
+      "iconPath": "/images/_pd/game/inventory/icons/t_icon_wieldable_tool_mining_pickaxe_t1_rare.webp",
+      "profession": "mining",
+      "tier": 1,
+      "quality": "rare",
+      "itemPower": 300,
+      "hardness": 1,
+      "minSkill": 0,
+      "source": "placeholder",
+      "note": "Item Power follows tier + quality; hardness and min skill by tier. Placeholder until checked in game."
+    },
+    {
+      "id": "wieldable_tool_mining_pickaxe_t2_common",
+      "name": "Iron Pickaxe",
+      "iconPath": "/images/_pd/game/inventory/icons/t_icon_wieldable_tool_mining_pickaxe_t2_common.webp",
+      "profession": "mining",
+      "tier": 2,
+      "quality": "common",
+      "itemPower": 200,
+      "hardness": 2,
+      "minSkill": 10,
+      "source": "community",
+      "note": "Item Power 200, hardness 2, min skill 10 from gaming.tools."
+    },
+    {
+      "id": "wieldable_tool_mining_pickaxe_t2_uncommon",
+      "name": "Tempered Iron Pickaxe",
+      "iconPath": "/images/_pd/game/inventory/icons/t_icon_wieldable_tool_mining_pickaxe_t2_uncommon.webp",
+      "profession": "mining",
+      "tier": 2,
+      "quality": "uncommon",
+      "itemPower": 300,
+      "hardness": 2,
+      "minSkill": 10,
+      "source": "placeholder",
+      "note": "Item Power follows tier + quality; hardness and min skill by tier. Placeholder until checked in game."
+    },
+    {
+      "id": "wieldable_tool_mining_pickaxe_t2_rare",
+      "name": "Honed Iron Pickaxe",
+      "iconPath": "/images/_pd/game/inventory/icons/t_icon_wieldable_tool_mining_pickaxe_t2_rare.webp",
+      "profession": "mining",
+      "tier": 2,
+      "quality": "rare",
+      "itemPower": 400,
+      "hardness": 2,
+      "minSkill": 10,
+      "source": "placeholder",
+      "note": "Item Power follows tier + quality; hardness and min skill by tier. Placeholder until checked in game."
+    },
+    {
+      "id": "wieldable_tool_mining_pickaxe_t3_common",
+      "name": "Wrought Iron Pickaxe",
+      "iconPath": "/images/_pd/game/inventory/icons/t_icon_wieldable_tool_mining_pickaxe_t3_common.webp",
+      "profession": "mining",
+      "tier": 3,
+      "quality": "common",
+      "itemPower": 300,
+      "hardness": 3,
+      "minSkill": 20,
+      "source": "placeholder",
+      "note": "Item Power follows tier + quality; hardness and min skill by tier. Placeholder until checked in game."
+    },
+    {
+      "id": "wieldable_tool_mining_pickaxe_t3_uncommon",
+      "name": "Tempered Wrought Iron Pickaxe",
+      "iconPath": "/images/_pd/game/inventory/icons/t_icon_wieldable_tool_mining_pickaxe_t3_uncommon.webp",
+      "profession": "mining",
+      "tier": 3,
+      "quality": "uncommon",
+      "itemPower": 400,
+      "hardness": 3,
+      "minSkill": 20,
+      "source": "placeholder",
+      "note": "Item Power follows tier + quality; hardness and min skill by tier. Placeholder until checked in game."
+    },
+    {
+      "id": "wieldable_tool_mining_pickaxe_t3_rare",
+      "name": "Honed Wrought Iron Pickaxe",
+      "iconPath": "/images/_pd/game/inventory/icons/t_icon_wieldable_tool_mining_pickaxe_t3_rare.webp",
+      "profession": "mining",
+      "tier": 3,
+      "quality": "rare",
+      "itemPower": 500,
+      "hardness": 3,
+      "minSkill": 20,
+      "source": "placeholder",
+      "note": "Item Power follows tier + quality; hardness and min skill by tier. Placeholder until checked in game."
+    },
+    {
+      "id": "wieldable_tool_mining_pickaxe_t4_common",
+      "name": "Steel Pickaxe",
+      "iconPath": "/images/_pd/game/inventory/icons/t_icon_wieldable_tool_mining_pickaxe_t4_common.webp",
+      "profession": "mining",
+      "tier": 4,
+      "quality": "common",
+      "itemPower": 400,
+      "hardness": 4,
+      "minSkill": 30,
+      "source": "community",
+      "note": "Item Power 400, hardness 4, min skill 30 from gaming.tools."
+    },
+    {
+      "id": "wieldable_tool_mining_pickaxe_t4_uncommon",
+      "name": "Tempered Steel Pickaxe",
+      "iconPath": "/images/_pd/game/inventory/icons/t_icon_wieldable_tool_mining_pickaxe_t4_uncommon.webp",
+      "profession": "mining",
+      "tier": 4,
+      "quality": "uncommon",
+      "itemPower": 500,
+      "hardness": 4,
+      "minSkill": 30,
+      "source": "placeholder",
+      "note": "Item Power follows tier + quality; hardness and min skill by tier. Placeholder until checked in game."
+    },
+    {
+      "id": "wieldable_tool_mining_pickaxe_t4_rare",
+      "name": "Honed Steel Pickaxe",
+      "iconPath": "/images/_pd/game/inventory/icons/t_icon_wieldable_tool_mining_pickaxe_t4_rare.webp",
+      "profession": "mining",
+      "tier": 4,
+      "quality": "rare",
+      "itemPower": 600,
+      "hardness": 4,
+      "minSkill": 30,
+      "source": "placeholder",
+      "note": "Item Power follows tier + quality; hardness and min skill by tier. Placeholder until checked in game."
+    },
+    {
+      "id": "wieldable_tool_woodcutting_axe_t0_common",
+      "name": "Gneiss Stone Axe",
+      "iconPath": "/images/_pd/game/inventory/icons/t_icon_wieldable_tool_woodcutting_axe_t0_common.webp",
+      "profession": "woodcutting",
+      "tier": 0,
+      "quality": "common",
+      "itemPower": 30,
+      "hardness": 0,
+      "minSkill": 0,
+      "source": "community",
+      "note": "Item Power 30 from gaming.tools; no other stats to vary."
+    },
+    {
+      "id": "wieldable_tool_woodcutting_axe_t1_common",
+      "name": "Bronze Chopping Axe",
+      "iconPath": "/images/_pd/game/inventory/icons/t_icon_wieldable_tool_woodcutting_axe_t1_common.webp",
+      "profession": "woodcutting",
+      "tier": 1,
+      "quality": "common",
+      "itemPower": 100,
+      "hardness": 1,
+      "minSkill": 0,
+      "source": "placeholder",
+      "note": "Item Power follows tier + quality; hardness and min skill by tier. Placeholder until checked in game."
+    },
+    {
+      "id": "wieldable_tool_woodcutting_axe_t1_uncommon",
+      "name": "Polished Bronze Chopping Axe",
+      "iconPath": "/images/_pd/game/inventory/icons/t_icon_wieldable_tool_woodcutting_axe_t1_uncommon.webp",
+      "profession": "woodcutting",
+      "tier": 1,
+      "quality": "uncommon",
+      "itemPower": 200,
+      "hardness": 1,
+      "minSkill": 0,
+      "source": "placeholder",
+      "note": "Item Power follows tier + quality; hardness and min skill by tier. Placeholder until checked in game."
+    },
+    {
+      "id": "wieldable_tool_woodcutting_axe_t1_rare",
+      "name": "Honed Bronze Chopping Axe",
+      "iconPath": "/images/_pd/game/inventory/icons/t_icon_wieldable_tool_woodcutting_axe_t1_rare.webp",
+      "profession": "woodcutting",
+      "tier": 1,
+      "quality": "rare",
+      "itemPower": 300,
+      "hardness": 1,
+      "minSkill": 0,
+      "source": "placeholder",
+      "note": "Item Power follows tier + quality; hardness and min skill by tier. Placeholder until checked in game."
+    },
+    {
+      "id": "wieldable_tool_woodcutting_axe_t2_common",
+      "name": "Iron Chopping Axe",
+      "iconPath": "/images/_pd/game/inventory/icons/t_icon_wieldable_tool_woodcutting_axe_t2_common.webp",
+      "profession": "woodcutting",
+      "tier": 2,
+      "quality": "common",
+      "itemPower": 200,
+      "hardness": 2,
+      "minSkill": 10,
+      "source": "placeholder",
+      "note": "Item Power follows tier + quality; hardness and min skill by tier. Placeholder until checked in game."
+    },
+    {
+      "id": "wieldable_tool_woodcutting_axe_t2_uncommon",
+      "name": "Tempered Iron Chopping Axe",
+      "iconPath": "/images/_pd/game/inventory/icons/t_icon_wieldable_tool_woodcutting_axe_t2_uncommon.webp",
+      "profession": "woodcutting",
+      "tier": 2,
+      "quality": "uncommon",
+      "itemPower": 300,
+      "hardness": 2,
+      "minSkill": 10,
+      "source": "placeholder",
+      "note": "Item Power follows tier + quality; hardness and min skill by tier. Placeholder until checked in game."
+    },
+    {
+      "id": "wieldable_tool_woodcutting_axe_t2_rare",
+      "name": "Honed Iron Chopping Axe",
+      "iconPath": "/images/_pd/game/inventory/icons/t_icon_wieldable_tool_woodcutting_axe_t2_rare.webp",
+      "profession": "woodcutting",
+      "tier": 2,
+      "quality": "rare",
+      "itemPower": 400,
+      "hardness": 2,
+      "minSkill": 10,
+      "source": "placeholder",
+      "note": "Item Power follows tier + quality; hardness and min skill by tier. Placeholder until checked in game."
+    },
+    {
+      "id": "wieldable_tool_woodcutting_axe_t3_common",
+      "name": "Wrought Iron Chopping Axe",
+      "iconPath": "/images/_pd/game/inventory/icons/t_icon_wieldable_tool_woodcutting_axe_t3_common.webp",
+      "profession": "woodcutting",
+      "tier": 3,
+      "quality": "common",
+      "itemPower": 300,
+      "hardness": 3,
+      "minSkill": 20,
+      "source": "placeholder",
+      "note": "Item Power follows tier + quality; hardness and min skill by tier. Placeholder until checked in game."
+    },
+    {
+      "id": "wieldable_tool_woodcutting_axe_t3_uncommon",
+      "name": "Tempered Wrought Iron Chopping Axe",
+      "iconPath": "/images/_pd/game/inventory/icons/t_icon_wieldable_tool_woodcutting_axe_t3_uncommon.webp",
+      "profession": "woodcutting",
+      "tier": 3,
+      "quality": "uncommon",
+      "itemPower": 400,
+      "hardness": 3,
+      "minSkill": 20,
+      "source": "placeholder",
+      "note": "Item Power follows tier + quality; hardness and min skill by tier. Placeholder until checked in game."
+    },
+    {
+      "id": "wieldable_tool_woodcutting_axe_t3_rare",
+      "name": "Honed Wrought Iron Chopping Axe",
+      "iconPath": "/images/_pd/game/inventory/icons/t_icon_wieldable_tool_woodcutting_axe_t3_rare.webp",
+      "profession": "woodcutting",
+      "tier": 3,
+      "quality": "rare",
+      "itemPower": 500,
+      "hardness": 3,
+      "minSkill": 20,
+      "source": "placeholder",
+      "note": "Item Power follows tier + quality; hardness and min skill by tier. Placeholder until checked in game."
+    },
+    {
+      "id": "wieldable_tool_woodcutting_axe_t4_common",
+      "name": "Steel Chopping Axe",
+      "iconPath": "/images/_pd/game/inventory/icons/t_icon_wieldable_tool_woodcutting_axe_t4_common.webp",
+      "profession": "woodcutting",
+      "tier": 4,
+      "quality": "common",
+      "itemPower": 400,
+      "hardness": 4,
+      "minSkill": 30,
+      "source": "placeholder",
+      "note": "Item Power follows tier + quality; hardness and min skill by tier. Placeholder until checked in game."
+    },
+    {
+      "id": "wieldable_tool_woodcutting_axe_t4_uncommon",
+      "name": "Tempered Steel Chopping Axe",
+      "iconPath": "/images/_pd/game/inventory/icons/t_icon_wieldable_tool_woodcutting_axe_t4_uncommon.webp",
+      "profession": "woodcutting",
+      "tier": 4,
+      "quality": "uncommon",
+      "itemPower": 500,
+      "hardness": 4,
+      "minSkill": 30,
+      "source": "placeholder",
+      "note": "Item Power follows tier + quality; hardness and min skill by tier. Placeholder until checked in game."
+    },
+    {
+      "id": "wieldable_tool_woodcutting_axe_t4_rare",
+      "name": "Honed Steel Chopping Axe",
+      "iconPath": "/images/_pd/game/inventory/icons/t_icon_wieldable_tool_woodcutting_axe_t4_rare.webp",
+      "profession": "woodcutting",
+      "tier": 4,
+      "quality": "rare",
+      "itemPower": 600,
+      "hardness": 4,
+      "minSkill": 30,
+      "source": "placeholder",
+      "note": "Item Power follows tier + quality; hardness and min skill by tier. Placeholder until checked in game."
+    }
+  ],
+  "oils": [
+    {
+      "id": "item_enchanting_consumable_tier_1",
+      "name": "Sanctified Oil",
+      "iconPath": "/images/_pd/environment/props/economy/consumables/sacredoil/t_sacredoil_inv_state_icon.webp",
+      "tier": 1,
+      "itemPower": 50,
+      "source": "community",
+      "note": "Item Power bonus from gaming.tools."
+    },
+    {
+      "id": "item_enchanting_consumable_tier_2",
+      "name": "Sanctified Oil II",
+      "iconPath": "/images/_pd/environment/props/economy/consumables/sacredoil/t_sacredoil_inv_state_icon.webp",
+      "tier": 2,
+      "itemPower": 75,
+      "source": "community",
+      "note": "Item Power bonus from gaming.tools."
+    },
+    {
+      "id": "item_enchanting_consumable_tier_3",
+      "name": "Sanctified Oil III",
+      "iconPath": "/images/_pd/environment/props/economy/consumables/sacredoil/t_sacredoil_inv_state_icon.webp",
+      "tier": 3,
+      "itemPower": 100,
+      "source": "community",
+      "note": "Item Power bonus from gaming.tools."
+    },
+    {
+      "id": "item_enchanting_consumable_tier_4",
+      "name": "Sanctified Oil IV",
+      "iconPath": "/images/_pd/environment/props/economy/consumables/sacredoil/t_sacredoil_inv_state_icon.webp",
+      "tier": 4,
+      "itemPower": 125,
+      "source": "community",
+      "note": "Item Power bonus from gaming.tools."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "node_ore_copper",
+      "name": "Copper Deposit",
+      "profession": "mining",
+      "hardness": 0,
+      "hp": 60,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20); 2 variants."
+    },
+    {
+      "id": "node_rock_gneiss",
+      "name": "Gneiss Deposit",
+      "profession": "mining",
+      "hardness": 0,
+      "hp": 54,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20)."
+    },
+    {
+      "id": "node_ore_tin",
+      "name": "Tin Deposit",
+      "profession": "mining",
+      "hardness": 0,
+      "hp": 30,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20); 2 variants."
+    },
+    {
+      "id": "node_ore_iron_impure",
+      "name": "Impure Iron Deposit",
+      "profession": "mining",
+      "hardness": 1,
+      "hp": 90,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20); 2 variants."
+    },
+    {
+      "id": "node_rock_limestone",
+      "name": "Limestone Deposit",
+      "profession": "mining",
+      "hardness": 1,
+      "hp": 70,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20)."
+    },
+    {
+      "id": "node_ore_iron",
+      "name": "Iron Deposit",
+      "profession": "mining",
+      "hardness": 2,
+      "hp": 175,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20); 2 variants."
+    },
+    {
+      "id": "node_rock_granite",
+      "name": "Granite Deposit",
+      "profession": "mining",
+      "hardness": 3,
+      "hp": 440,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20)."
+    },
+    {
+      "id": "node_ore_iron_pure",
+      "name": "Pure Iron Deposit",
+      "profession": "mining",
+      "hardness": 3,
+      "hp": 396,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20); 2 variants."
+    },
+    {
+      "id": "node_tree_beech_sapling",
+      "name": "Beech Sapling Tree",
+      "profession": "woodcutting",
+      "hardness": 0,
+      "hp": 31,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20); the highest HP of this name's variants."
+    },
+    {
+      "id": "node_tree_birch_sapling",
+      "name": "Birch Sapling Tree",
+      "profession": "woodcutting",
+      "hardness": 0,
+      "hp": 18,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20); 2 variants."
+    },
+    {
+      "id": "node_tree_beech",
+      "name": "Beech Tree",
+      "profession": "woodcutting",
+      "hardness": 1,
+      "hp": 107,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20); the highest HP of this name's variants."
+    },
+    {
+      "id": "node_tree_birch",
+      "name": "Birch Tree",
+      "profession": "woodcutting",
+      "hardness": 1,
+      "hp": 87,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20); the highest HP of this name's variants."
+    },
+    {
+      "id": "node_tree_small_snag",
+      "name": "Small Snag Tree",
+      "profession": "woodcutting",
+      "hardness": 1,
+      "hp": 36,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20); the highest HP of this name's variants."
+    },
+    {
+      "id": "node_tree_hawthorn_sapling",
+      "name": "Hawthorn Sapling Tree",
+      "profession": "woodcutting",
+      "hardness": 2,
+      "hp": 21,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20)."
+    },
+    {
+      "id": "node_tree_oak_sapling",
+      "name": "Oak Sapling Tree",
+      "profession": "woodcutting",
+      "hardness": 2,
+      "hp": 67,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20); the highest HP of this name's variants."
+    },
+    {
+      "id": "node_tree_old_silver_fir",
+      "name": "Old Silver Fir Tree",
+      "profession": "woodcutting",
+      "hardness": 2,
+      "hp": 107,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20); 4 variants."
+    },
+    {
+      "id": "node_tree_old_twisted_hawthorn",
+      "name": "Old Twisted Hawthorn Tree",
+      "profession": "woodcutting",
+      "hardness": 2,
+      "hp": 36,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20)."
+    },
+    {
+      "id": "node_tree_silver_fir_sapling",
+      "name": "Silver Fir Sapling Tree",
+      "profession": "woodcutting",
+      "hardness": 2,
+      "hp": 67,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20); the highest HP of this name's variants."
+    },
+    {
+      "id": "node_tree_silver_fir",
+      "name": "Silver Fir Tree",
+      "profession": "woodcutting",
+      "hardness": 2,
+      "hp": 107,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20); 4 variants."
+    },
+    {
+      "id": "node_tree_small_twisted_hawthorn",
+      "name": "Small Twisted Hawthorn Tree",
+      "profession": "woodcutting",
+      "hardness": 2,
+      "hp": 21,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20)."
+    },
+    {
+      "id": "node_tree_snag",
+      "name": "Snag Tree",
+      "profession": "woodcutting",
+      "hardness": 2,
+      "hp": 102,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20); 2 variants."
+    },
+    {
+      "id": "node_tree_twisted_hawthorn",
+      "name": "Twisted Hawthorn Tree",
+      "profession": "woodcutting",
+      "hardness": 2,
+      "hp": 36,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20)."
+    },
+    {
+      "id": "node_tree_gloomy_pine_sapling",
+      "name": "Gloomy Pine Sapling Tree",
+      "profession": "woodcutting",
+      "hardness": 3,
+      "hp": 41,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20); 2 variants."
+    },
+    {
+      "id": "node_tree_gloomy_pine",
+      "name": "Gloomy Pine Tree",
+      "profession": "woodcutting",
+      "hardness": 3,
+      "hp": 88,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20); 4 variants."
+    },
+    {
+      "id": "node_tree_gnarled_juniper",
+      "name": "Gnarled Juniper Tree",
+      "profession": "woodcutting",
+      "hardness": 3,
+      "hp": 105,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20)."
+    },
+    {
+      "id": "node_tree_hawthorn",
+      "name": "Hawthorn Tree",
+      "profession": "woodcutting",
+      "hardness": 3,
+      "hp": 30,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20)."
+    },
+    {
+      "id": "node_tree_juniper_sapling",
+      "name": "Juniper Sapling Tree",
+      "profession": "woodcutting",
+      "hardness": 3,
+      "hp": 30,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20)."
+    },
+    {
+      "id": "node_tree_juniper",
+      "name": "Juniper Tree",
+      "profession": "woodcutting",
+      "hardness": 3,
+      "hp": 53,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20)."
+    },
+    {
+      "id": "node_tree_oak",
+      "name": "Oak Tree",
+      "profession": "woodcutting",
+      "hardness": 3,
+      "hp": 122,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20); the highest HP of this name's variants."
+    },
+    {
+      "id": "node_tree_old_gloomy_pine",
+      "name": "Old Gloomy Pine Tree",
+      "profession": "woodcutting",
+      "hardness": 3,
+      "hp": 117,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20); 4 variants."
+    },
+    {
+      "id": "node_tree_old_hawthorn",
+      "name": "Old Hawthorn Tree",
+      "profession": "woodcutting",
+      "hardness": 3,
+      "hp": 30,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20)."
+    },
+    {
+      "id": "node_tree_tortured_oak",
+      "name": "Tortured Oak Tree",
+      "profession": "woodcutting",
+      "hardness": 4,
+      "hp": 131,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20); the highest HP of this name's variants."
+    },
+    {
+      "id": "node_tree_tortured_oakling",
+      "name": "Tortured Oakling Tree",
+      "profession": "woodcutting",
+      "hardness": 4,
+      "hp": 33,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20); 2 variants."
+    },
+    {
+      "id": "node_tree_wisptree",
+      "name": "Wisptree Tree",
+      "profession": "woodcutting",
+      "hardness": 4,
+      "hp": 131,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20)."
+    },
+    {
+      "id": "node_tree_young_wisptree",
+      "name": "Young Wisptree Tree",
+      "profession": "woodcutting",
+      "hardness": 4,
+      "hp": 85,
+      "source": "community",
+      "note": "HP and hardness from gaming.tools (2026-08-20)."
+    }
+  ],
+  "buffs": [
+    {
+      "id": "buff_skill_plus_one",
+      "name": "+1 Skill buff (name to be confirmed)",
+      "slot": "buff",
+      "professions": [
+        "mining",
+        "woodcutting"
+      ],
+      "skillBonus": 1,
+      "source": "placeholder",
+      "note": "The +1 is confirmed; name, slot and professions are placeholders."
+    },
+    {
+      "id": "buff_planned_multiplier",
+      "name": "Placeholder Damage Buff (next patch)",
+      "slot": "multiplier",
+      "professions": [
+        "mining",
+        "woodcutting"
+      ],
+      "skillBonus": 0,
+      "damageMultiplierPct": 10,
+      "source": "placeholder",
+      "note": "Planned for the next game patch; value invented."
+    }
+  ]
+}

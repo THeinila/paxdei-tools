@@ -1,6 +1,6 @@
 # Architecture
 
-Updated: 2026-11-03 · Toolkit 1.5.2 · Crafting Planner 1.5.2
+Updated: 2026-11-30 · Toolkit 1.5.2 · Crafting Planner 1.5.2 · Gathering Optimizer 0.1.0
 
 The one page to read first. It describes what *is*. Decisions are in [docs/adr/](adr/),
 feature behaviour is in `docs/features/<slug>/spec.md`, and the capacity arithmetic is in
@@ -8,8 +8,12 @@ feature behaviour is in `docs/features/<slug>/spec.md`, and the capacity arithme
 
 ## 1. Context
 
-Pax Dei Tools is a web suite for players of the MMO **Pax Dei**. It has one tool today,
-the **Crafting Planner**. A player searches items, adds them to a list, and gets a
+Pax Dei Tools is a web suite for players of the MMO **Pax Dei**. It has two tools: the
+**Crafting Planner** and the **Gathering Optimizer**. The optimizer shows, for a mining or
+woodcutting node, the fewest hits it can be broken in and the lowest-Item-Power tool + oil
+that gets there. It runs entirely in the browser from a hand-curated data file
+([ADR 0016](adr/0016-keep-gathering-values-in-a-hand-curated-module-separate-from.md)–[0018](adr/0018-keep-gathering-optimizer-inputs-in-the-browser-only.md)).
+The rest of this page is mostly about the planner. A player searches items, adds them to a list, and gets a
 flattened plan of every raw material to gather and every intermediate to craft, with owned
 stock subtracted. A group can share one list by link and divide the work, and see each
 other's progress.
@@ -75,6 +79,9 @@ In development, Vite serves the SPA on 5173 and proxies `/api` to the server on 
 | `src/tools/planner/lib/` | Client state and I/O: `useList` (polling, optimistic edits, rebase), `progressMerge` (write fencing), `directory` (list index), `api`, `data`, `handle`, `prefs`, `storage` | `useList.ts` |
 | `src/tools/planner/components/` | Search, PlanView, Row, RecipeTooltip | `PlanView.tsx` |
 | `src/tools/planner/Planner.tsx`, `PlannerHome.tsx` | The list editor at `/planner/:listId`, and the directory at `/planner` | `Planner.tsx` |
+| `src/tools/gathering/engine/` | Pure gathering model: data validation (`data.ts`), the formula registry (`formulas.ts`, [ADR 0017](adr/0017-put-the-damage-formula-behind-one-pure-function-chosen-by-th.md)), total IP, hits and buffs (`model.ts`), the node ladder (`ladder.ts`) | `ladder.ts` → `buildLadder()` |
+| `src/tools/gathering/Gathering.tsx`, `lib/prefs.ts` | The optimizer page at `/gathering`, and its inputs remembered in localStorage | `GatheringView` |
+| `data/gathering.json` | Hand-curated tool, oil, node and buff values plus the formula choice, each tagged with its provenance. Edit it by hand; the pipeline never touches it. | — |
 | `shared/listTypes.ts` | Wire types shared by client and server, and `LIST_TTL_DAYS` | whole file |
 | `server/app.ts` | `createApp()`: middleware order, rate-limit budgets, cache policy, the `/api` 404, SPA fallback, `/healthz` | top to bottom |
 | `server/index.ts` | Boot: opens the database, starts the sweep, listens on `listenAddress()` | whole file |
@@ -199,6 +206,9 @@ were accepted on 2026-11-03.
 | [0013](adr/0013-let-the-disk-guard-fail-open.md) | Let the disk guard fail open | Accepted |
 | [0014](adr/0014-compile-the-server-ahead-of-time-and-deploy-atomically.md) | Compile the server ahead of time and deploy atomically | Accepted |
 | [0015](adr/0015-keep-a-toolkit-version-and-a-per-tool-version.md) | Keep a toolkit version and a per-tool version | Accepted |
+| [0016](adr/0016-keep-gathering-values-in-a-hand-curated-module-separate-from.md) | Keep gathering values in a hand-curated module, separate from the dataset | Accepted |
+| [0017](adr/0017-put-the-damage-formula-behind-one-pure-function-chosen-by-th.md) | Put the damage formula behind one pure function chosen by the data file | Accepted |
+| [0018](adr/0018-keep-gathering-optimizer-inputs-in-the-browser-only.md) | Keep Gathering Optimizer inputs in the browser only | Accepted |
 
 ## 6. Quality goals
 

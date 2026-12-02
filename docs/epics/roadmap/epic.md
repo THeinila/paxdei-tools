@@ -92,6 +92,7 @@ Draft ACs:
 - BIO-1: A gather row shows the material's biomes or sources, taken from upstream data at build time.
 
 ## Out of scope
+- The Gathering Optimizer, a second tool, has its own epic: [gathering](../gathering/epic.md).
 - Specs for the `feat/market-*` branches. They get specs when they're picked up again
   (adoption plan §7).
 
