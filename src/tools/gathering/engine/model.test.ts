@@ -22,6 +22,20 @@ describe("GDAT-4 formula dispatch", () => {
   });
 });
 
+describe("GDAT-4 linear-floor formula", () => {
+  it("GDAT-4: linear-floor reproduces the in-game damage observations", () => {
+    const f = getFormula("linear-floor")!;
+    const p = { baseDamage: 2.9, ipPerDamage: 30, ipPerSkill: 2.5 };
+    // Observed by the owner on 2026-12-02 (woodcutting, then mining). Hardness plays no part.
+    const observed: [number, number][] = [
+      [350, 14], [400, 16], [475, 18], [500, 19], [575, 22],
+      [400, 16], [450, 17], [500, 19], [600, 22], [625, 23], [650, 24],
+    ];
+    for (const [ip, damage] of observed) expect(f.damage(ip, p), `IP ${ip}`).toBe(damage);
+    expect(f.skillItemPower(24, p)).toBe(60);
+  });
+});
+
 describe("GDAT-6 total IP", () => {
   it("GDAT-6: total IP is tool + oil + skill IP", () => {
     expect(totalItemPower(data, tool("pick_b"), undefined, 10)).toBe(210);

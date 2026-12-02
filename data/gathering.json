@@ -1,6 +1,6 @@
 {
   "meta": {
-    "updated": "2026-11-30",
+    "updated": "2026-12-02",
     "gameVersion": "placeholder — not checked against a game version",
     "maxSkill": 40,
     "ipCap": 2000,
@@ -9,15 +9,14 @@
     }
   },
   "formula": {
-    "id": "placeholder-linear",
+    "id": "linear-floor",
     "params": {
-      "ipPerSkill": 2.5,
-      "baseDamage": 6,
-      "damagePerIp": 0.04,
-      "maxDamage": 42
+      "baseDamage": 2.9,
+      "ipPerDamage": 30,
+      "ipPerSkill": 2.5
     },
     "source": "placeholder",
-    "note": "Skill 40 = +100 IP; damage maps the tooltip range 6-42 onto IP 0-900. Invented, pending the real formula."
+    "note": "Damage = floor(2.9 + IP / 30), fitted to 11 in-game observations (IP 350-650, mining and woodcutting). Skill IP (2.5 per level) is still a placeholder, which keeps the formula marked as a placeholder."
   },
   "tools": [
     {

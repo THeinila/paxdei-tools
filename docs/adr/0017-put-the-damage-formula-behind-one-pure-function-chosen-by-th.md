@@ -26,8 +26,9 @@ looked up by id in a registry in `src/tools/gathering/engine/formulas.ts`:
   giving wrong thresholds.
 - The multiplier is applied by the engine, outside the formula, and sits behind
   `meta.features.damageMultiplier` until the patch ships (GDAT-7, GATH-15).
-- Until the real formula arrives, a `placeholder-linear` formula with `placeholder` params
-  ships, and the page says so (GDAT-8, GATH-11).
+- Since 2026-12-02 the shipped formula is `linear-floor`, with damage fitted to in-game
+  observations. Before that, a `placeholder-linear` formula with `placeholder` params
+  shipped. Skill IP is still a placeholder, and the page says so (GDAT-8, GATH-11).
 
 ## Consequences
 - The supplied formula is one new registry entry plus a data edit. The ladder, the UI and

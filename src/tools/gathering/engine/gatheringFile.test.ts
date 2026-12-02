@@ -43,12 +43,12 @@ describe("GDAT-5 monotone formula", () => {
 });
 
 describe("GDAT-8 placeholder values", () => {
-  it("GDAT-8: meta and the placeholder-linear formula match the spec", () => {
+  it("GDAT-8: meta and the linear-floor formula match the spec", () => {
     expect(data.meta).toMatchObject({ maxSkill: 40, ipCap: 2000, features: { damageMultiplier: false } });
     expect(data.formula).toMatchObject({
-      id: "placeholder-linear",
-      params: { ipPerSkill: 2.5, baseDamage: 6, damagePerIp: 0.04, maxDamage: 42 },
-      source: "placeholder",
+      id: "linear-floor",
+      params: { baseDamage: 2.9, ipPerDamage: 30, ipPerSkill: 2.5 },
+      source: "placeholder", // skill IP is still a placeholder
     });
   });
 

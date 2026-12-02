@@ -1,5 +1,5 @@
 # Gathering data and damage formula
-Key: GDAT · Status: Draft · Owner: — · Updated: 2026-11-30
+Key: GDAT · Status: Draft · Owner: — · Updated: 2026-12-02
 
 ## Story
 As a maintainer, I want the tool, oil and node values and the damage formula kept in one
@@ -54,6 +54,13 @@ Out: the UI (GATH), and fetching values automatically (epic, out of scope).
 - The normal skill cap is **40**, and buffs **push effective skill past it**. Skill above 40
   still adds Item Power.
 - One real buff is known: **+1 skill level**.
+- (2026-12-02) **Hardness doesn't affect damage.** It's only the threshold for which tool
+  tier can work a node.
+- (2026-12-02) In-game observations of damage per hit, the same for mining and woodcutting:
+
+  | IP | 350 | 400 | 450 | 475 | 500 | 575 | 600 | 625 | 650 |
+  |---|---|---|---|---|---|---|---|---|---|
+  | Damage | 14 | 16 | 17 | 18 | 19 | 22 | 22 | 23 | 24 |
 
 ## Acceptance criteria
 
@@ -154,13 +161,19 @@ for comparison).
 **meta:** `maxSkill` 40 (the normal cap, from the owner), `ipCap` 2000,
 `features.damageMultiplier` false.
 
-**Formula `placeholder-linear`** (all params placeholder):
-- `skillItemPower(s)` = ⌊`ipPerSkill` × s⌋, with `ipPerSkill` = 2.5. So skill 40 adds +100,
-  which matches the Q&A's "+100 for relevant skill" and the tooltip's "SkillScaling 2.5".
-  Each buffed level past 40 adds 2.5 more.
-- `damage(p)` = min(`maxDamage`, `baseDamage` + `damagePerIp` × p), with `baseDamage` = 6,
-  `damagePerIp` = 0.04 and `maxDamage` = 42. That maps the tooltip's "6 – 42" range onto IP
-  0 – 900. One player saw +2 damage from an oil, which fits 0.04 × 50.
+**Formula `linear-floor`** (since 2026-12-02; the damage part is fitted to in-game
+observations, and the skill part is still a placeholder, so the formula's `source` stays
+`placeholder`):
+- `damage(p)` = ⌊`baseDamage` + p / `ipPerDamage`⌋, with `baseDamage` = 2.9 and
+  `ipPerDamage` = 30: about one damage per 30 IP, rounded down. This is the simplest line
+  through all 11 observations above. Any `baseDamage` from 2.84 up to (not including) 3
+  fits; 3 itself misses only IP 450 (18, observed 17).
+- `skillItemPower(s)` = ⌊`ipPerSkill` × s⌋, with `ipPerSkill` = 2.5 (placeholder). So skill
+  40 adds +100, which matches the Q&A's "+100 for relevant skill" and the tooltip's
+  "SkillScaling 2.5". Each buffed level past 40 adds 2.5 more.
+
+The first formula, `placeholder-linear` (`min(42, 6 + 0.04 × IP)`), stays in the registry as
+a fallback.
 
 **Tools:** the same pattern for pickaxes (`wieldable_tool_mining_pickaxe_t<n>_<q>`) and
 chopping axes (`wieldable_tool_woodcutting_axe_t<n>_<q>`), with names from the dataset.
@@ -215,12 +228,14 @@ IV +125 (`item_enchanting_consumable_tier_1…4`).
 | woodcutting | `node_tree_yew` | Yew | 4 | 420 |
 
 As a check, Iron Ore at skill 24 (+60 IP) with an Iron Pickaxe has total IP 260, damage
-16.4 and **13 hits**. With a Honed Wrought Iron Pickaxe + Oil IV it has total IP 685,
-damage 33.4 and **6 hits**.
+⌊2.9 + 8.67⌋ = 11 and **19 hits**. With a Honed Wrought Iron Pickaxe + Oil IV it has total
+IP 685, damage 25 and **8 hits**. The node HP is still a placeholder.
 
 ## Open questions
-- **The real formula:** how effective skill turns into IP, and IP into damage. It becomes a new
-  registry entry and `formula.id`, and `placeholder-linear` stays as a fallback.
+- **Skill IP:** how effective skill turns into IP. Is the IP in the observations the
+  tooltip's total, with skill already included? `linear-floor` assumes it is the total IP
+  (GDAT-6).
+- **Damage outside IP 350 – 650:** the fit is only checked inside the observed range.
 - **The multiplier's form:** GDAT-7 assumes a percentage applied after `damage()`, and
   GDAT-9 adds several multiplier buffs together. If the patch multiplies them, or applies
   them before a damage cap, GDAT-7 and GDAT-9 change.
@@ -244,3 +259,6 @@ damage 33.4 and **6 hits**.
 - 2026-11-30 — changed after code review, awaiting re-approval: tool and oil Item Power must
   be whole numbers (GDAT-1), and skill IP must be whole (GDAT-5). A fractional IP put a
   combo below its row's whole-number Needs IP.
+- 2026-12-02 — the owner supplied damage observations and confirmed that hardness doesn't affect
+  damage. The shipped formula is now `linear-floor` (⌊2.9 + IP/30⌋), and the worked check was
+  recomputed. This is a data change; no AC changed.

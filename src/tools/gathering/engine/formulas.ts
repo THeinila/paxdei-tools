@@ -24,6 +24,19 @@ export const formulas: Record<string, Formula> = {
   },
 };
 
+/** Fitted to in-game observations (2026-12-02): damage = ⌊baseDamage + IP / ipPerDamage⌋,
+ * about one damage per 30 IP, the same for mining and woodcutting. Hardness plays no
+ * part. Skill IP is still the placeholder rate. */
+formulas["linear-floor"] = {
+  params: ["baseDamage", "ipPerDamage", "ipPerSkill"],
+  skillItemPower: (s, p) => Math.floor(num(p, "ipPerSkill") * s),
+  // The small slack keeps an exact quotient from landing a hair under a whole number.
+  damage: (ip, p) => {
+    const per = num(p, "ipPerDamage");
+    return per > 0 ? Math.floor(num(p, "baseDamage") + ip / per + 1e-9) : 0;
+  },
+};
+
 export function getFormula(id: string): Formula | undefined {
   return Object.hasOwn(formulas, id) ? formulas[id] : undefined;
 }

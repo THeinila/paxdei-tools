@@ -83,9 +83,21 @@ supports damage being a function of Item Power. The report doesn't say which oil
 - The normal skill cap is **40**, and buffs push effective skill past it. One buff gives
   **+1 level**. Others are entered as a custom +N for now.
 
+## 4b. Damage observations (owner, 2026-12-02)
+Damage per hit by IP, the same for mining and woodcutting. Hardness doesn't affect damage; it
+only decides which tool tier can work a node.
+
+| IP | 350 | 400 | 450 | 475 | 500 | 575 | 600 | 625 | 650 |
+|---|---|---|---|---|---|---|---|---|---|
+| Damage | 14 | 16 | 17 | 18 | 19 | 22 | 22 | 23 | 24 |
+
+Fit: **damage = ⌊2.9 + IP / 30⌋**, about one damage per 30 IP, rounded down. It matches all
+11 observations. The tooltip's "6 – 42" range doesn't match this, so it is probably not a
+per-IP damage range.
+
 ## 5. Still unknown (placeholders ship until these are researched)
 
-1. **The damage formula:** how Item Power, skill and tool scaling combine into damage per hit.
+1. **The damage formula** (answered for damage vs IP in §4b; skill → IP is still unknown): how Item Power, skill and tool scaling combine into damage per hit.
    One unverified forum quote of an old wiki gives "mining ability = skill × 1.5 + hardness +
    enchantment + blessing"
    ([Steam discussion](https://steamcommunity.com/app/1995520/discussions/0/4625854155552990420)).

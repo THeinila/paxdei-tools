@@ -46,16 +46,20 @@ Skill [ 24 ]   Buff [ none ▾ ]   Custom [ +0 ]     → effective skill 24
 ⚠ Some values are placeholders. Hit counts may differ in game.
 
 Hits │ Needs IP │ Lowest-IP combo                          │ IP
- 13  │   235    │ Iron Pickaxe                             │ 260 (+25)
- 11  │   305    │ Iron Pickaxe + Sanctified Oil            │ 310 (+5)
- 10  │   350    │ Tempered Iron Pickaxe                    │ 360 (+10)
-  9  │   406    │ Tempered Iron Pickaxe + Sanctified Oil   │ 410 (+4)
-  8  │   475    │ Tempered Iron Pickaxe + Oil IV           │ 485 (+10)
-  7  │   565    │ Honed Iron Pickaxe + Oil IV              │ 585 (+20)
-★ 6  │   684    │ Honed Wrought Iron Pickaxe + Oil IV      │ 685 (+1)
-  5  │   850    │ out of reach with your gear
+ 19  │   243    │ Iron Pickaxe                             │ 260 (+17)
+ 16  │   303    │ Iron Pickaxe + Sanctified Oil            │ 310 (+7)
+ 15  │   333    │ Iron Pickaxe + Sanctified Oil II         │ 335 (+2)
+ 14  │   363    │ Iron Pickaxe + Sanctified Oil IV         │ 385 (+22)
+ 13  │   393    │ Tempered Iron Pickaxe + Sanctified Oil   │ 410 (+17)
+ 12  │   423    │ Tempered Iron Pickaxe + Oil II           │ 435 (+12)
+ 11  │   483    │ Tempered Iron Pickaxe + Oil IV           │ 485 (+2)
+ 10  │   513    │ Honed Iron Pickaxe + Oil II              │ 535 (+22)
+  9  │   603    │ Honed Wrought Iron Pickaxe + Oil I       │ 610 (+7)
+★ 8  │   663    │ Honed Wrought Iron Pickaxe + Oil IV      │ 685 (+22)
+  7  │   783    │ out of reach with your gear
 ```
-No combo lands on exactly 12 hits, so there's no 12 row (GATH-5).
+Recomputed on 2026-12-02 with the `linear-floor` damage formula (GDAT-8); node HP is still a
+placeholder. No combo lands on exactly 17 or 18 hits, so those rows are absent (GATH-5).
 
 ## Scope
 In: the `/gathering` route and its landing card, the inputs, the ladder, the best row, the
