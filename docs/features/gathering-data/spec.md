@@ -1,5 +1,5 @@
 # Gathering data and damage formula
-Key: GDAT · Status: Draft · Owner: — · Updated: 2026-12-02
+Key: GDAT · Status: Implemented · Owner: — · Updated: 2026-12-03
 
 ## Story
 As a maintainer, I want the tool, oil and node values and the damage formula kept in one
@@ -294,3 +294,4 @@ IP 685, damage 25 and **7 hits**.
   confirmed the list. Plans for automatic fetching dropped.
 - 2026-12-02 — nodes with the same name merged into the one with the highest HP, at the owner's
   request (GDAT-8): 44 nodes became 35.
+- 2026-12-03 — every change above approved by the owner. Implemented, and released in v1.6.0.

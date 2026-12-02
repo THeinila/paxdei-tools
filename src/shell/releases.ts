@@ -27,6 +27,30 @@ export interface Release {
 /** Newest release first. */
 export const releases: Release[] = [
   {
+    version: "1.6.0",
+    date: "2026-12-03",
+    title: "A new tool: the Gathering Optimizer",
+    sections: [
+      {
+        tool: "Gathering Optimizer",
+        changes: [
+          {
+            kind: "new",
+            text: "Pick a rock or tree and see the fewest hits it takes to break, and the lowest-Item-Power tool and oil that gets you there.",
+          },
+          {
+            kind: "new",
+            text: "Enter your skill and buffs, and tick the tools and oils you own, to see only what you can use. Your choices are remembered in your browser.",
+          },
+          {
+            kind: "new",
+            text: "Covers 8 mining deposits and 27 kinds of tree. How much skill adds to your Item Power is still an estimate, so some hit counts may differ in game.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: "1.5.2",
     date: "2026-11-03",
     title: "Smaller rough edges smoothed",

@@ -5,6 +5,21 @@ section (the deployable suite, versioned in `package.json`) plus one section per
 (each versioned independently in `src/tools/registry.tsx`). Newest release on top.
 See [RELEASING.md](RELEASING.md) for how versions are bumped.
 
+## [1.6.0] — 2026-12-03
+
+### Toolkit
+- **New tool:** the Gathering Optimizer, at `/gathering`. Specs GDAT and GATH, ADRs 0016–0018.
+- Shell tests: `findBy*` queries wait up to 20 s. The 1 s default failed SHL-7 and SHL-8 in
+  a full run.
+
+### Gathering Optimizer 0.1.0
+- **GATH-1–10, 12–17, N1, N2:** the node ladder, with skill, buffs, owned items and remembered inputs.
+  GATH-11 (provenance labels) was withdrawn before release; GATH-17 replaces it.
+- **GDAT-1–9, N1, N2:** `data/gathering.json`, its validator, the formula registry and the model.
+  Damage is ⌊2.9 + IP / 30⌋, fitted to in-game observations. Skill IP and several tool values are
+  still placeholders in the data.
+- **GDAT-8:** 35 nodes with HP and hardness from a one-time import.
+
 ## [1.5.2] — 2026-11-03
 
 ### Toolkit

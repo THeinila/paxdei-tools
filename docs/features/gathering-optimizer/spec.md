@@ -1,5 +1,5 @@
 # Gathering Optimizer: node ladder
-Key: GATH · Status: Draft · Owner: — · Updated: 2026-11-30
+Key: GATH · Status: Implemented · Owner: — · Updated: 2026-12-03
 
 ## Story
 As a player, I want to pick a node and see the fewest hits I can break it in and the
@@ -231,3 +231,4 @@ The combo name wraps under the hit count when it has to.
 - 2026-12-02 — at the owner's request, the placeholder and unverified labels and the banner are
   gone (GATH-11 withdrawn, new GATH-17, GATH-16 no longer marks buffs).
 - 2026-12-03 — one hit reads "1 hit" (GATH-7).
+- 2026-12-03 — every change above approved by the owner. Implemented, and released in v1.6.0.
