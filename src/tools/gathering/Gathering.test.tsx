@@ -110,6 +110,17 @@ describe("GATH-7 best row", () => {
   });
 });
 
+describe("GATH-7 singular", () => {
+  it("GATH-7: one hit reads 1 hit, in the summary and in the phone layout", () => {
+    const d = fixtureData();
+    openOreAtSkill10({ ...d, nodes: d.nodes.map((n) => (n.id === "ore" ? { ...n, hp: 1 } : n)) });
+    expect(document.querySelector(".gath-best")!.textContent).toMatch(/^★ Best: 1 hit with /);
+    expect(document.querySelector(".gath-ladder tr.best .gath-hits")!.className).toContain("one");
+    const css = readFileSync(join(import.meta.dirname, "../../styles.css"), "utf8").replace(/\s+/g, " ");
+    expect(css).toContain('.gath-hits.one::after { content: " hit"; }');
+  });
+});
+
 describe("GATH-8 out of reach", () => {
   it("GATH-8: reads beyond IP <cap> when nothing up to the cap reaches it", () => {
     const d = fixtureData();

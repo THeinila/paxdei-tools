@@ -1,5 +1,5 @@
 # Gathering Optimizer: node ladder
-Key: GATH · Status: Draft · Owner: — · Updated: 2026-11-30
+Key: GATH · Status: Implemented · Owner: — · Updated: 2026-12-03
 
 ## Story
 As a player, I want to pick a node and see the fewest hits I can break it in and the
@@ -114,7 +114,7 @@ Given a ladder with at least one row,
 When it's shown,
 Then the row with the fewest hits is marked ★ "Best". A summary line above the ladder
 repeats it as "★ Best: n hits with <combo> (IP p)", so it's visible without scrolling on
-any viewport.
+any viewport. One hit reads "1 hit", there and in the phone layout.
 
 ### GATH-8: The next breakpoint beyond the gear is shown as out of reach
 Given a best row with n > 1 hits,
@@ -230,3 +230,5 @@ The combo name wraps under the hit count when it has to.
   longer shows its own IP as Needs IP.
 - 2026-12-02 — at the owner's request, the placeholder and unverified labels and the banner are
   gone (GATH-11 withdrawn, new GATH-17, GATH-16 no longer marks buffs).
+- 2026-12-03 — one hit reads "1 hit" (GATH-7).
+- 2026-12-03 — every change above approved by the owner. Implemented, and released in v1.6.0.

@@ -1007,6 +1007,9 @@ input[type="number"] {
     color: var(--muted);
     font-weight: 400;
   }
+  .gath-ladder .gath-hits.one::after {
+    content: " hit";
+  }
   .gath-ladder .gath-needs::before {
     content: "needs IP ";
     color: var(--muted);
