@@ -232,9 +232,11 @@ As a check, Iron Ore at skill 24 (+60 IP) with an Iron Pickaxe has total IP 260,
 IP 685, damage 25 and **8 hits**. The node HP is still a placeholder.
 
 ## Open questions
-- **Skill IP:** how effective skill turns into IP. Is the IP in the observations the
-  tooltip's total, with skill already included? `linear-floor` assumes it is the total IP
-  (GDAT-6).
+- **Skill IP:** how effective skill turns into IP. (Settled 2026-12-02: the IP in the
+  observations is the total, tool + oil + skill, as GDAT-6 has it.)
+- **Node HP:** the real values are on paxdei.gaming.tools (`/trees/<treetype id>`; most trees
+  have several node variants with different HP). The site sits behind a Cloudflare bot
+  check that blocks cloud machines, so they have to be fetched from the owner's machine.
 - **Damage outside IP 350 – 650:** the fit is only checked inside the observed range.
 - **The multiplier's form:** GDAT-7 assumes a percentage applied after `damage()`, and
   GDAT-9 adds several multiplier buffs together. If the patch multiplies them, or applies
