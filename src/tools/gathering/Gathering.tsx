@@ -54,7 +54,7 @@ function LadderView({ ladder, profession }: { ladder: Ladder; profession: Profes
     <>
       {/* GATH-7: the best row, repeated above the ladder so it shows without scrolling. */}
       <p className="gath-best">
-        ★ Best: {best.hits} hits with {comboName(best.combo)} (IP {best.combo.ip})
+        ★ Best: {best.hits} {best.hits === 1 ? "hit" : "hits"} with {comboName(best.combo)} (IP {best.combo.ip})
       </p>
       <table className="gath-ladder">
         <thead>
@@ -71,7 +71,7 @@ function LadderView({ ladder, profession }: { ladder: Ladder; profession: Profes
             const { tool, oil, skill } = r.combo.parts;
             return (
               <tr key={r.hits} className={isBest ? "best" : undefined}>
-                <td className="gath-hits">
+                <td className={r.hits === 1 ? "gath-hits one" : "gath-hits"}>
                   {isBest ? (
                     <>
                       ★ {r.hits} <span className="gath-best-tag">Best</span>
@@ -91,7 +91,7 @@ function LadderView({ ladder, profession }: { ladder: Ladder; profession: Profes
           })}
           {ladder.next && (
             <tr className="gath-next">
-              <td className="gath-hits">{ladder.next.hits}</td>
+              <td className={ladder.next.hits === 1 ? "gath-hits one" : "gath-hits"}>{ladder.next.hits}</td>
               <td className="gath-needs">{ladder.next.needsIp ?? "—"}</td>
               <td className="gath-combo" colSpan={2}>
                 {ladder.next.needsIp === null ? `beyond IP ${ladder.next.cap}` : "out of reach with your gear"}
