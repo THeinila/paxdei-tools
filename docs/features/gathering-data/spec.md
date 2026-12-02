@@ -195,12 +195,12 @@ chopping axes (`wieldable_tool_woodcutting_axe_t<n>_<q>`), with names from the d
 | 4 | uncommon | Tempered Steel … | 500 | 4 | 30 |
 | 4 | rare | Honed Steel … | 600 *community* | 4 | 30 |
 
-**Buffs:** the +1 buff is real (the owner confirmed it), but its name, slot and professions
+**Buffs:** the +1 buff is real (the owner confirmed it), but its slot and professions
 are placeholders. The multiplier buff is entirely a placeholder.
 
 | Buff id | Name | Slot | Professions | Skill bonus | Damage multiplier |
 |---|---|---|---|---|---|
-| `buff_skill_plus_one` | +1 Skill buff (name to be confirmed) | buff | mining, woodcutting | +1 | — |
+| `buff_skill_plus_one` | +1 skill buffs | buff | mining, woodcutting | +1 | — |
 | `buff_planned_multiplier` | Placeholder Damage Buff (next patch) | multiplier | mining, woodcutting | 0 | 10 % |
 
 The multiplier buff only shows once `meta.features.damageMultiplier` is on (GATH-15). Any
@@ -266,7 +266,7 @@ IP 685, damage 25 and **7 hits**.
 - **The multiplier's form:** GDAT-7 assumes a percentage applied after `damage()`, and
   GDAT-9 adds several multiplier buffs together. If the patch multiplies them, or applies
   them before a damage cap, GDAT-7 and GDAT-9 change.
-- **The real buffs:** the +1 buff's name, slot and professions, and any others. Is there a
+- **The real buffs:** the +1 buff's slot and professions, and any others. Is there a
   hard ceiling on buffed skill? Nothing caps it for now.
 - **Node icons:** nodes aren't items in the dataset, so they have no icons. Text-only for
   now.
@@ -295,3 +295,4 @@ IP 685, damage 25 and **7 hits**.
 - 2026-12-02 — nodes with the same name merged into the one with the highest HP, at the owner's
   request (GDAT-8): 44 nodes became 35.
 - 2026-12-03 — every change above approved by the owner. Implemented, and released in v1.6.0.
+- 2026-12-03 — the +1 buff is named "+1 skill buffs", by the owner (GDAT-8). Data change.

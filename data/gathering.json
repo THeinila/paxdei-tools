@@ -716,7 +716,7 @@
   "buffs": [
     {
       "id": "buff_skill_plus_one",
-      "name": "+1 Skill buff (name to be confirmed)",
+      "name": "+1 skill buffs",
       "slot": "buff",
       "professions": [
         "mining",
@@ -724,7 +724,7 @@
       ],
       "skillBonus": 1,
       "source": "placeholder",
-      "note": "The +1 is confirmed; name, slot and professions are placeholders."
+      "note": "The +1 and the name are confirmed; slot and professions are placeholders."
     },
     {
       "id": "buff_planned_multiplier",

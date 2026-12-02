@@ -116,9 +116,9 @@ describe("GDAT-8 placeholder values", () => {
   });
 
   it("GDAT-8: buffs are the spec's placeholders, all marked placeholder", () => {
-    expect(data.buffs.map((b) => [b.id, b.skillBonus, b.damageMultiplierPct ?? 0])).toEqual([
-      ["buff_skill_plus_one", 1, 0],
-      ["buff_planned_multiplier", 0, 10],
+    expect(data.buffs.map((b) => [b.id, b.name, b.skillBonus, b.damageMultiplierPct ?? 0])).toEqual([
+      ["buff_skill_plus_one", "+1 skill buffs", 1, 0],
+      ["buff_planned_multiplier", "Placeholder Damage Buff (next patch)", 0, 10],
     ]);
     for (const e of data.buffs) expect(e.source, e.id).toBe("placeholder");
   });

@@ -44,7 +44,7 @@ export const releases: Release[] = [
           },
           {
             kind: "new",
-            text: "Covers 8 mining deposits and 27 kinds of tree. How much skill adds to your Item Power is still an estimate, so some hit counts may differ in game.",
+            text: "Covers 8 mining deposits and 27 kinds of tree.",
           },
         ],
       },
