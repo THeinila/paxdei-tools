@@ -116,8 +116,7 @@ export function validateGatheringData(input: unknown): GatheringData {
     if (!Array.isArray(profs) || profs.length === 0 || !profs.every((p) => PROFESSIONS.includes(p as never))) {
       fail(`${path}.professions`, "a non-empty list of mining and woodcutting");
     }
-    num(b, "skillBonus", path, { int: true });
-    if (b.damageMultiplierPct !== undefined) num(b, "damageMultiplierPct", path);
+    num(b, "damageMultiplierPct", path);
   });
 
   return input as GatheringData;

@@ -715,18 +715,6 @@
   ],
   "buffs": [
     {
-      "id": "buff_skill_plus_one",
-      "name": "+1 skill buffs",
-      "slot": "buff",
-      "professions": [
-        "mining",
-        "woodcutting"
-      ],
-      "skillBonus": 1,
-      "source": "placeholder",
-      "note": "The +1 and the name are confirmed; slot and professions are placeholders."
-    },
-    {
       "id": "buff_planned_multiplier",
       "name": "Placeholder Damage Buff (next patch)",
       "slot": "multiplier",
@@ -734,7 +722,6 @@
         "mining",
         "woodcutting"
       ],
-      "skillBonus": 0,
       "damageMultiplierPct": 10,
       "source": "placeholder",
       "note": "Planned for the next game patch; value invented."

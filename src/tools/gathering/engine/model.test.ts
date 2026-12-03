@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getFormula } from "./formulas.ts";
-import { buffEffects, damagePerHit, hitsToBreak, skillItemPower, totalItemPower } from "./model.ts";
+import { damageMultiplierPct, damagePerHit, hitsToBreak, skillItemPower, totalItemPower } from "./model.ts";
 import { fixtureData, withMultiplier } from "./testFixtures.ts";
 
 const data = fixtureData();
@@ -71,28 +71,22 @@ describe("GDAT-7 hits to break", () => {
   });
 });
 
-describe("GDAT-9 buff effects", () => {
-  it("GDAT-9: skill bonuses of buffs for this profession and the custom bonus add to base skill", () => {
-    expect(buffEffects(data, "mining", 10, [buff("buff_plus"), buff("buff_food")], 3).effectiveSkill).toBe(20);
+describe("GDAT-9 damage multiplier", () => {
+  const on = withMultiplier();
+
+  it("GDAT-9: multipliers of buffs for this profession add up", () => {
+    expect(damageMultiplierPct(on, "mining", [buff("buff_mult"), buff("buff_food")])).toBe(70);
     // Miner Food doesn't apply to woodcutting.
-    expect(buffEffects(data, "woodcutting", 10, [buff("buff_plus"), buff("buff_food")], 0).effectiveSkill).toBe(15);
-    expect(buffEffects(data, "mining", 10, [], 0)).toEqual({ effectiveSkill: 10, multiplierPct: 0 });
+    expect(damageMultiplierPct(on, "woodcutting", [buff("buff_mult"), buff("buff_food")])).toBe(50);
+    expect(damageMultiplierPct(on, "mining", [])).toBe(0);
   });
 
-  it("GDAT-9: effective skill isn't capped at maxSkill", () => {
-    expect(buffEffects(data, "mining", 40, [buff("buff_plus")], 4).effectiveSkill).toBe(49);
-  });
-
-  it("GDAT-9: multipliers add up when the feature is on, and count as 0 when it's off", () => {
-    expect(buffEffects(data, "mining", 0, [buff("buff_mult")], 0).multiplierPct).toBe(0);
-    const on = withMultiplier();
-    expect(buffEffects(on, "mining", 0, [buff("buff_mult")], 0).multiplierPct).toBe(50);
-    const second = { ...buff("buff_mult"), id: "buff_mult_2", slot: "tonic", damageMultiplierPct: 10 };
-    expect(buffEffects(on, "mining", 0, [buff("buff_mult"), second], 0).multiplierPct).toBe(60);
+  it("GDAT-9: multipliers count as 0 when the feature is off", () => {
+    expect(damageMultiplierPct(data, "mining", [buff("buff_mult")])).toBe(0);
   });
 
   it("GDAT-9: two buffs in one slot are rejected", () => {
-    const rival = { ...buff("buff_plus"), id: "buff_plus_2" };
-    expect(() => buffEffects(data, "mining", 0, [buff("buff_plus"), rival], 0)).toThrow(/slot buff/);
+    const rival = { ...buff("buff_mult"), id: "buff_mult_2" };
+    expect(() => damageMultiplierPct(on, "mining", [buff("buff_mult"), rival])).toThrow(/slot multiplier/);
   });
 });

@@ -12,14 +12,14 @@ afterEach(() => {
 
 const changed: GatheringPrefs = {
   profession: "woodcutting",
-  mining: { nodeId: "ore", skill: 25, buffs: { buff: "buff_plus", food: "buff_food" }, custom: 3 },
-  woodcutting: { nodeId: "tree", skill: 12, buffs: {}, custom: 0 },
+  mining: { nodeId: "ore", skill: 25, buffs: { multiplier: "buff_mult", food: "buff_food" } },
+  woodcutting: { nodeId: "tree", skill: 12, buffs: {} },
   ownedOnly: true,
   ownedTools: ["pick_b", "axe_a"],
   ownedOils: ["oil_2"],
 };
 
-describe("GATH-10 bounded skill", () => {
+describe("GATH-10 bounded effective level", () => {
   it("GATH-10: clamps to a whole number in range; blanks count as 0", () => {
     expect(clampInt("25", 40)).toBe(25);
     expect(clampInt("55", 40)).toBe(40);
@@ -30,9 +30,9 @@ describe("GATH-10 bounded skill", () => {
     expect(clampInt(undefined, 40)).toBe(0);
   });
 
-  it("GATH-10: a stored skill above maxSkill is clamped on load, per profession", () => {
+  it("GATH-10: a stored level above twice maxSkill is clamped on load, per profession", () => {
     const p = sanitizePrefs(data, { ...changed, mining: { ...changed.mining, skill: 99 } });
-    expect(p.mining.skill).toBe(40);
+    expect(p.mining.skill).toBe(80);
     expect(p.woodcutting.skill).toBe(12);
   });
 });
@@ -40,7 +40,7 @@ describe("GATH-10 bounded skill", () => {
 describe("GATH-13 remembered inputs", () => {
   it("GATH-13: everything written is restored", () => {
     writePrefs(changed);
-    expect(readPrefs(data)).toEqual(changed);
+    expect(readPrefs(withMultiplier())).toEqual(changed);
   });
 
   it("GATH-13: stored under one versioned key", () => {
@@ -48,12 +48,12 @@ describe("GATH-13 remembered inputs", () => {
     expect(JSON.parse(localStorage.getItem(PREFS_KEY)!)).toEqual(changed);
   });
 
-  it("GATH-13: defaults are Mining, the first node, skill 0, no buffs, custom +0, toggle off", () => {
+  it("GATH-13: defaults are Mining, the first node, level 0, no buffs, toggle off", () => {
     expect(readPrefs(data)).toEqual(defaultPrefs(data));
     expect(defaultPrefs(data)).toEqual({
       profession: "mining",
-      mining: { nodeId: "rock", skill: 0, buffs: {}, custom: 0 },
-      woodcutting: { nodeId: "tree", skill: 0, buffs: {}, custom: 0 },
+      mining: { nodeId: "rock", skill: 0, buffs: {} },
+      woodcutting: { nodeId: "tree", skill: 0, buffs: {} },
       ownedOnly: false,
       ownedTools: [],
       ownedOils: [],
@@ -61,9 +61,9 @@ describe("GATH-13 remembered inputs", () => {
   });
 
   it("GATH-13: unknown ids are dropped", () => {
-    const p = sanitizePrefs(data, {
+    const p = sanitizePrefs(withMultiplier(), {
       ...changed,
-      mining: { ...changed.mining, nodeId: "gone", buffs: { buff: "buff_gone", food: "buff_food" } },
+      mining: { ...changed.mining, nodeId: "gone", buffs: { multiplier: "buff_gone", food: "buff_food" } },
       ownedTools: ["pick_b", "pick_gone"],
       ownedOils: ["oil_gone"],
     });
@@ -74,9 +74,9 @@ describe("GATH-13 remembered inputs", () => {
   });
 
   it("GATH-13: a node or buff of the other profession, or in the wrong slot, is dropped", () => {
-    const p = sanitizePrefs(data, {
+    const p = sanitizePrefs(withMultiplier(), {
       ...changed,
-      woodcutting: { ...changed.woodcutting, nodeId: "ore", buffs: { food: "buff_food", buff: "buff_food" } },
+      woodcutting: { ...changed.woodcutting, nodeId: "ore", buffs: { food: "buff_food", multiplier: "buff_food" } },
     });
     expect(p.woodcutting.nodeId).toBe("tree");
     expect(p.woodcutting.buffs).toEqual({});
@@ -102,10 +102,18 @@ describe("GATH-13 remembered inputs", () => {
   });
 });
 
-describe("GATH-16 custom bonus", () => {
-  it("GATH-16: the custom bonus is a whole number from 0 to 20, kept per profession", () => {
-    const p = sanitizePrefs(data, { ...changed, mining: { ...changed.mining, custom: 35 }, woodcutting: { ...changed.woodcutting, custom: 4 } });
-    expect(p.mining.custom).toBe(20);
-    expect(p.woodcutting.custom).toBe(4);
+describe("GATH-13 inputs saved by v1.6.0", () => {
+  const old = (skill: number, custom: number, buffs = {}) =>
+    sanitizePrefs(data, { profession: "mining", mining: { nodeId: "ore", skill, custom, buffs } }).mining;
+
+  it("GATH-13: skill, custom bonus and the +1 buff become the effective level", () => {
+    expect(old(30, 3, { buff: "buff_skill_plus_one" })).toEqual({ nodeId: "ore", skill: 34, buffs: {} });
+    expect(old(30, 0).skill).toBe(30);
+  });
+
+  it("GATH-13: the carried-over level isn't raised again on the next visit", () => {
+    const first = sanitizePrefs(data, { mining: { skill: 30, custom: 3, buffs: { buff: "buff_skill_plus_one" } } });
+    writePrefs(first);
+    expect(readPrefs(data).mining.skill).toBe(34);
   });
 });

@@ -28,8 +28,9 @@ describe("GDAT-1 schema", () => {
     failsWith(broken((d) => (d.tools[0].quality = "epic")), /tools\[0\] \(pick_a\)\.quality/);
     failsWith(broken((d) => (d.tools[0].profession = "fishing")), /tools\[0\] \(pick_a\)\.profession/);
     failsWith(broken((d) => delete d.oils[0].itemPower), /oils\[0\] \(oil_1\)\.itemPower/);
-    failsWith(broken((d) => (d.buffs[0].professions = [])), /buffs\[0\] \(buff_plus\)\.professions/);
-    failsWith(broken((d) => (d.buffs[2].damageMultiplierPct = "50")), /buffs\[2\] \(buff_mult\)\.damageMultiplierPct/);
+    failsWith(broken((d) => (d.buffs[0].professions = [])), /buffs\[0\] \(buff_mult\)\.professions/);
+    failsWith(broken((d) => (d.buffs[1].damageMultiplierPct = "50")), /buffs\[1\] \(buff_food\)\.damageMultiplierPct/);
+    failsWith(broken((d) => delete d.buffs[1].damageMultiplierPct), /buffs\[1\] \(buff_food\)\.damageMultiplierPct/);
     failsWith(broken((d) => (d.formula.params.ipPerSkill = "1")), /formula\.params\.ipPerSkill/);
     failsWith(broken((d) => (d.nodes = {})), /nodes/);
   });
@@ -49,7 +50,7 @@ describe("GDAT-2 unique ids", () => {
   it("GDAT-2: rejects a repeated id within a list", () => {
     failsWith(broken((d) => (d.tools[1].id = "pick_a")), /tools: duplicate id pick_a/);
     failsWith(broken((d) => (d.nodes[1].id = "ore")), /nodes: duplicate id ore/);
-    failsWith(broken((d) => (d.buffs[1].id = "buff_plus")), /buffs: duplicate id buff_plus/);
+    failsWith(broken((d) => (d.buffs[1].id = "buff_mult")), /buffs: duplicate id buff_mult/);
     failsWith(broken((d) => (d.oils[1].id = "oil_1")), /oils: duplicate id oil_1/);
   });
 });
@@ -59,7 +60,7 @@ describe("GDAT-3 provenance", () => {
     failsWith(broken((d) => delete d.nodes[0].source), /nodes\[0\] \(ore\)\.source/);
     failsWith(broken((d) => (d.tools[2].source = "guess")), /tools\[2\] \(pick_c\)\.source/);
     failsWith(broken((d) => (d.formula.source = "estimate")), /formula\.source/);
-    failsWith(broken((d) => (d.buffs[0].note = 5)), /buffs\[0\] \(buff_plus\)\.note/);
+    failsWith(broken((d) => (d.buffs[0].note = 5)), /buffs\[0\] \(buff_mult\)\.note/);
     const ok = validateGatheringData(broken((d) => (d.oils[0].note = "from the tooltip"))) as GatheringData;
     expect(ok.oils[0]!.note).toBe("from the tooltip");
   });

@@ -1,5 +1,5 @@
 # Gathering data and damage formula
-Key: GDAT · Status: Implemented · Owner: — · Updated: 2026-12-03
+Key: GDAT · Status: Implemented · Owner: — · Updated: 2026-12-04
 
 ## Story
 As a maintainer, I want the tool, oil and node values and the damage formula kept in one
@@ -21,11 +21,10 @@ changes.
   - **oil**: an enchanting consumable that adds Item Power to a tool. A tool carries one oil
     at most; oils don't stack.
   - **node**: a gatherable thing with HP and hardness: an ore vein, a stone, a tree.
-  - **buff**: a named effect the player can have active, such as a food or a blessing. It
-    has a **slot**, and a player has at most one buff per slot. A buff adds skill levels to
-    some professions, and can carry a damage multiplier (planned).
-  - **effective skill**: the player's skill level plus the skill bonuses of their selected
-    buffs for that profession (GDAT-9).
+  - **buff**: a named effect carrying a damage multiplier (planned) for some professions. It
+    has a **slot**, and a player has at most one buff per slot.
+  - **effective skill**: the player's skill level plus all their skill level buffs, entered as
+    one number (GATH-10).
   - **skill IP**: the Item Power that effective skill adds, from the formula.
   - **total IP**: tool Item Power + oil Item Power + skill IP.
   - **damage multiplier**: the sum of the selected buffs' `damageMultiplierPct`, for a planned
@@ -48,10 +47,11 @@ site.
 - Today's buffs **raise skill level**, and skill raises Item Power. A **damage-multiplier**
   buff is planned for the next patch, with unknown values. Both are modelled.
 - Oils **don't stack**.
-- A tool is **unusable** below its min skill. Min skill is checked against the **base** skill:
-  buffs don't count toward it.
-- Buffs are a **list of named buffs** in the data file, plus a custom +N skill bonus for buffs
-  the data doesn't list yet (GATH-16).
+- A tool is **unusable** below its min skill. In the game, min skill is checked against the
+  **base** skill: buffs don't count toward it. (2026-12-04) The optimizer only knows the
+  effective skill, so it checks that instead (GATH-4).
+- (2026-12-04) Level and level buffs are **one number**, the effective skill, so stacking buffs
+  work. Only damage-multiplier buffs are listed in the data file.
 - The normal skill cap is **40**, and buffs **push effective skill past it**. Skill above 40
   still adds Item Power.
 - One real buff is known: **+1 skill level**.
@@ -76,8 +76,7 @@ Then it has:
   (`common` | `uncommon` | `rare`), `itemPower`, `hardness` and `minSkill`;
 - `oils[]`: `id`, `name`, `iconPath`, `tier` and `itemPower`;
 - `buffs[]`: `id`, `name`, `slot` (string), `professions` (a non-empty subset of
-  `mining` and `woodcutting`), `skillBonus` (whole number) and optional
-  `damageMultiplierPct`;
+  `mining` and `woodcutting`) and `damageMultiplierPct`;
 - `nodes[]`: `id`, `name`, `profession`, `hardness` and `hp` (> 0).
 
 Numbers are finite and ≥ 0. Tool and oil `itemPower` are whole numbers, because the ladder
@@ -106,7 +105,7 @@ in the registry fails validation with "unknown formula <id>".
 ### GDAT-5: Damage and skill IP never fall as their input rises
 Given the file's formula,
 When `damage` is sampled at every total IP from 0 to `meta.ipCap`, and `skillItemPower` at
-every effective skill from 0 to 2 × `meta.maxSkill` (buffs go past the cap, GDAT-9),
+every effective skill from 0 to 2 × `meta.maxSkill` (buffs go past the cap, GATH-10),
 Then neither ever decreases as its input rises, `damage(0)` ≥ 0, and `skillItemPower` returns
 whole numbers, so total IP is always whole. The ladder search (GATH) depends on this.
 
@@ -130,15 +129,11 @@ Then it holds the values in "Placeholder values" below. The formula params, ever
 every tool value not backed by a source are `source: "placeholder"`. Every node is
 `source: "community"`, and `meta.features.damageMultiplier` is `false`.
 
-### GDAT-9: Selected buffs add up into effective skill and the multiplier
-Given a profession, a base skill s, a selection of buffs with at most one per slot, and a
-custom skill bonus c (GATH-16),
-When the buff effects are computed,
-Then:
-- effective skill = s + c + the sum of `skillBonus` over the selected buffs whose
-  `professions` include this profession. It isn't capped at `meta.maxSkill`;
-- the damage multiplier = the sum of `damageMultiplierPct` over the same buffs, or 0 when
-  `meta.features.damageMultiplier` is `false`.
+### GDAT-9: Selected buffs add up into the damage multiplier
+Given a profession and a selection of buffs with at most one per slot,
+When the damage multiplier is computed,
+Then it's the sum of `damageMultiplierPct` over the selected buffs whose `professions` include
+this profession, or 0 when `meta.features.damageMultiplier` is `false`.
 
 A selection with two buffs in one slot is rejected. The UI never produces one (GATH-16).
 
@@ -195,16 +190,14 @@ chopping axes (`wieldable_tool_woodcutting_axe_t<n>_<q>`), with names from the d
 | 4 | uncommon | Tempered Steel … | 500 | 4 | 30 |
 | 4 | rare | Honed Steel … | 600 *community* | 4 | 30 |
 
-**Buffs:** the +1 buff is real (the owner confirmed it), but its slot and professions
-are placeholders. The multiplier buff is entirely a placeholder.
+**Buffs:** the multiplier buff is entirely a placeholder.
 
-| Buff id | Name | Slot | Professions | Skill bonus | Damage multiplier |
-|---|---|---|---|---|---|
-| `buff_skill_plus_one` | +1 skill buffs | buff | mining, woodcutting | +1 | — |
-| `buff_planned_multiplier` | Placeholder Damage Buff (next patch) | multiplier | mining, woodcutting | 0 | 10 % |
+| Buff id | Name | Slot | Professions | Damage multiplier |
+|---|---|---|---|---|
+| `buff_planned_multiplier` | Placeholder Damage Buff (next patch) | multiplier | mining, woodcutting | 10 % |
 
-The multiplier buff only shows once `meta.features.damageMultiplier` is on (GATH-15). Any
-other buff is entered as the custom +N (GATH-16).
+The multiplier buff only shows once `meta.features.damageMultiplier` is on (GATH-15).
+Level buffs are part of the effective level (GATH-10).
 
 **Oils** (Item Power from gaming.tools, *community*): Sanctified Oil +50, II +75, III +100,
 IV +125 (`item_enchanting_consumable_tier_1…4`).
@@ -266,8 +259,7 @@ IP 685, damage 25 and **7 hits**.
 - **The multiplier's form:** GDAT-7 assumes a percentage applied after `damage()`, and
   GDAT-9 adds several multiplier buffs together. If the patch multiplies them, or applies
   them before a damage cap, GDAT-7 and GDAT-9 change.
-- **The real buffs:** the +1 buff's slot and professions, and any others. Is there a
-  hard ceiling on buffed skill? Nothing caps it for now.
+- **The real buffs:** is there a hard ceiling on buffed skill? The field stops at 80 (GATH-10).
 - **Node icons:** nodes aren't items in the dataset, so they have no icons. Text-only for
   now.
 
@@ -296,3 +288,6 @@ IP 685, damage 25 and **7 hits**.
   request (GDAT-8): 44 nodes became 35.
 - 2026-12-03 — every change above approved by the owner. Implemented, and released in v1.6.0.
 - 2026-12-03 — the +1 buff is named "+1 skill buffs", by the owner (GDAT-8). Data change.
+- 2026-12-04 — at the owner's request, effective skill is one entered number. Buffs lose
+  `skillBonus` and only carry the multiplier (GDAT-1, -9), and the +1 buff is gone (GDAT-8).
+  Approved by the owner on 2026-12-04.

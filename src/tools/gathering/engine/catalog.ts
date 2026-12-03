@@ -14,18 +14,13 @@ export interface BuffSlot {
   buffs: Buff[];
 }
 
-/** GATH-15: a buff whose only effect is the planned multiplier waits for the flag. */
-function offered(data: GatheringData, b: Buff): boolean {
-  const multiplierOnly = (b.damageMultiplierPct ?? 0) > 0 && b.skillBonus === 0;
-  return !multiplierOnly || data.meta.features.damageMultiplier;
-}
-
-/** GATH-16: one picker per slot that has an offered buff for this profession, in
- * file order. */
+/** GATH-16: one picker per slot that has a buff for this profession, in file order.
+ * GATH-15: none while the damage multiplier is off. */
 export function buffSlotsFor(data: GatheringData, profession: Profession): BuffSlot[] {
+  if (!data.meta.features.damageMultiplier) return [];
   const slots = new Map<string, Buff[]>();
   for (const b of data.buffs) {
-    if (!b.professions.includes(profession) || !offered(data, b)) continue;
+    if (!b.professions.includes(profession)) continue;
     slots.set(b.slot, [...(slots.get(b.slot) ?? []), b]);
   }
   return [...slots].map(([slot, buffs]) => ({ slot, buffs }));

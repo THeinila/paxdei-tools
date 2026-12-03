@@ -6,15 +6,16 @@ import { buffSlotsFor, nodesFor } from "../engine/catalog.ts";
 import { PROFESSIONS, type GatheringData, type Profession } from "../engine/types.ts";
 
 export const PREFS_KEY = "pd.gathering.v1";
-/** GATH-16: the custom skill bonus field's ceiling. */
-export const MAX_CUSTOM_BONUS = 20;
+
+/** GATH-10: the effective level field's ceiling. Buffs go past the normal cap. */
+export const maxEffectiveLevel = (data: GatheringData): number => 2 * data.meta.maxSkill;
 
 export interface ProfessionPrefs {
   nodeId: string;
+  /** The effective level: level plus level buffs (GATH-10). */
   skill: number;
   /** slot → buff id */
   buffs: Record<string, string>;
-  custom: number;
 }
 
 export interface GatheringPrefs {
@@ -36,6 +37,13 @@ export function clampInt(value: unknown, max: number): number {
 const isObj = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 
+/** GATH-13: v1.6.0 saved the base skill, a custom +N (0 to 20) and level buffs apart.
+ * Newer saves have neither of the last two, so nothing is added twice. */
+function storedLevel(v: Record<string, unknown>): number {
+  const plusOne = isObj(v.buffs) && v.buffs.buff === "buff_skill_plus_one" ? 1 : 0;
+  return clampInt(v.skill, Number.MAX_SAFE_INTEGER) + clampInt(v.custom, 20) + plusOne;
+}
+
 function sanitizeProfession(data: GatheringData, profession: Profession, raw: unknown): ProfessionPrefs {
   const v = isObj(raw) ? raw : {};
   const nodes = nodesFor(data, profession);
@@ -49,9 +57,8 @@ function sanitizeProfession(data: GatheringData, profession: Profession, raw: un
   }
   return {
     nodeId,
-    skill: clampInt(v.skill, data.meta.maxSkill),
+    skill: clampInt(storedLevel(v), maxEffectiveLevel(data)),
     buffs,
-    custom: clampInt(v.custom, MAX_CUSTOM_BONUS),
   };
 }
 
@@ -73,7 +80,7 @@ export function sanitizePrefs(data: GatheringData, raw: unknown): GatheringPrefs
   };
 }
 
-/** GATH-13: Mining, the first node, skill 0, no buffs, custom +0, toggle off. */
+/** GATH-13: Mining, the first node, level 0, no buffs, toggle off. */
 export function defaultPrefs(data: GatheringData): GatheringPrefs {
   return sanitizePrefs(data, {});
 }

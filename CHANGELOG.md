@@ -5,6 +5,13 @@ section (the deployable suite, versioned in `package.json`) plus one section per
 (each versioned independently in `src/tools/registry.tsx`). Newest release on top.
 See [RELEASING.md](RELEASING.md) for how versions are bumped.
 
+## [Unreleased]
+
+### Gathering Optimizer
+- **GATH-4, 9, 10, 13, 15, 16; GDAT-1, 8, 9:** one **Effective level** field (level + all level
+  buffs) replaces the skill field, the skill buff picker and the custom +N. Saved inputs carry
+  over. A tool's min skill is now checked against the effective level.
+
 ## [1.6.0] — 2026-12-03
 
 ### Toolkit

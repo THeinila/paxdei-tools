@@ -12,7 +12,6 @@ function ladder(over: Partial<LadderInput> = {}): Ladder {
   return buildLadder({
     data,
     node: node("ore"),
-    baseSkill: 10,
     effectiveSkill: 10,
     multiplierPct: 0,
     owned: null,
@@ -72,15 +71,16 @@ describe("GATH-3 threshold IP", () => {
 });
 
 describe("GATH-4 usable combos", () => {
-  it("GATH-4: leaves out tools that are too soft or need more base skill", () => {
+  it("GATH-4: leaves out tools that are too soft or need more effective skill", () => {
     // Pick A is too soft (hardness 1 < 2); Pick C needs skill 20.
     const used = new Set(rows(ladder()).map((r) => r.combo.split("+")[0]));
     expect(used).toEqual(new Set(["pick_b"]));
   });
 
-  it("GATH-4: buffs that lift effective skill past min skill don't unlock a tool", () => {
-    const used = new Set(rows(ladder({ baseSkill: 10, effectiveSkill: 25 })).map((r) => r.combo.split("+")[0]));
-    expect(used.has("pick_c")).toBe(false);
+  it("GATH-4: an effective skill at a tool's min skill makes it usable", () => {
+    const used = (effectiveSkill: number) => rows(ladder({ effectiveSkill })).map((r) => r.combo.split("+")[0]);
+    expect(used(19)).not.toContain("pick_c");
+    expect(used(20)).toContain("pick_c");
   });
 
   it("GATH-4: considers each tool alone and with each single oil", () => {
@@ -104,7 +104,7 @@ describe("GATH-5 ladder rows", () => {
 
   it("GATH-5: a hit count no combo lands on gets no row", () => {
     // Rock (HP 100, hardness 1) at skill 0: Pick A 100 → 10 hits, +Oil One 150 → 7, +Oil Two 200 → 5.
-    expect(rows(ladder({ node: node("rock"), baseSkill: 0, effectiveSkill: 0 })).map((r) => r.hits)).toEqual([10, 7, 5]);
+    expect(rows(ladder({ node: node("rock"), effectiveSkill: 0 })).map((r) => r.hits)).toEqual([10, 7, 5]);
   });
 
   it("GATH-5: the combo's IP splits into tool, oil and skill parts", () => {
@@ -117,7 +117,7 @@ describe("GATH-5 ladder rows", () => {
 describe("GATH-6 lowest-IP combo", () => {
   it("GATH-6: ties go to no oil over an oil", () => {
     // Skill 20: Pick C alone and Pick B + Oil Two are both IP 320 (4 hits).
-    const four = rows(ladder({ baseSkill: 20, effectiveSkill: 20 })).find((r) => r.hits === 4)!;
+    const four = rows(ladder({ effectiveSkill: 20 })).find((r) => r.hits === 4)!;
     expect(four.combo).toBe("pick_c");
   });
 
@@ -133,7 +133,7 @@ describe("GATH-6 lowest-IP combo", () => {
       ],
     });
     const pick = (hits: number) => {
-      const l = buildLadder({ data: tied, node: node("ore"), baseSkill: 10, effectiveSkill: 10, multiplierPct: 0, owned: null });
+      const l = buildLadder({ data: tied, node: node("ore"), effectiveSkill: 10, multiplierPct: 0, owned: null });
       return rows(l).find((r) => r.hits === hits)!.combo;
     };
     // 5 hits (IP ≥ 240): Pick B + Oil One (260) vs + Oil One B (260, tier 3) vs D/E/F alone (260).
@@ -141,19 +141,19 @@ describe("GATH-6 lowest-IP combo", () => {
     expect(pick(5)).toBe("pick_e");
     // With only oil combos tied, the lower-tier oil wins: Oil One (tier 1) over Oil One B (tier 3).
     const owned = { tools: new Set(["pick_b"]), oils: new Set(["oil_1b", "oil_1"]) };
-    const l = buildLadder({ data: tied, node: node("ore"), baseSkill: 10, effectiveSkill: 10, multiplierPct: 0, owned });
+    const l = buildLadder({ data: tied, node: node("ore"), effectiveSkill: 10, multiplierPct: 0, owned });
     expect(rows(l).find((r) => r.hits === 5)!.combo).toBe("pick_b+oil_1");
   });
 
   it("GATH-6: with no tie, the lowest IP wins", () => {
     // 6 hits: Pick B (210) beats everything else that reaches 6.
-    expect(rows(ladder({ baseSkill: 20, effectiveSkill: 20 })).find((r) => r.hits === 6)!.combo).toBe("pick_b");
+    expect(rows(ladder({ effectiveSkill: 20 })).find((r) => r.hits === 6)!.combo).toBe("pick_b");
   });
 });
 
 describe("GATH-7 best row", () => {
   it("GATH-7: the best row is the last row, with the fewest hits", () => {
-    const r = rows(ladder({ baseSkill: 20, effectiveSkill: 20 }));
+    const r = rows(ladder({ effectiveSkill: 20 }));
     expect(r.at(-1)!.hits).toBe(Math.min(...r.map((x) => x.hits)));
     expect(r.at(-1)).toMatchObject({ hits: 3, combo: "pick_c+oil_2", ip: 420 });
   });
@@ -168,14 +168,14 @@ describe("GATH-8 next breakpoint", () => {
   it("GATH-8: says beyond the cap when no IP reaches it", () => {
     // Best at skill 20 is 3 hits; 2 hits needs IP 600 ≤ 1000, so lower the cap.
     const capped = fixtureData({ meta: { ...data.meta, ipCap: 500 } });
-    const l = buildLadder({ data: capped, node: node("ore"), baseSkill: 20, effectiveSkill: 20, multiplierPct: 0, owned: null });
+    const l = buildLadder({ data: capped, node: node("ore"), effectiveSkill: 20, multiplierPct: 0, owned: null });
     expect(l.kind === "rows" && l.next).toEqual({ hits: 2, needsIp: null, cap: 500 });
   });
 
   it("GATH-3: the search reaches the strongest usable combo even above ipCap", () => {
     // Cap 250, but Pick B + Oil Two is IP 310 (4 hits): its row needs IP 300, not 310.
     const capped = fixtureData({ meta: { ...data.meta, ipCap: 250 } });
-    const l = buildLadder({ data: capped, node: node("ore"), baseSkill: 10, effectiveSkill: 10, multiplierPct: 0, owned: null });
+    const l = buildLadder({ data: capped, node: node("ore"), effectiveSkill: 10, multiplierPct: 0, owned: null });
     expect(rows(l).at(-1)).toMatchObject({ hits: 4, needsIp: 300, ip: 310, surplus: 10 });
     expect(l.kind === "rows" && l.next).toEqual({ hits: 3, needsIp: null, cap: 310 });
   });
@@ -192,15 +192,15 @@ describe("GATH-9 unbreakable setups", () => {
     expect(ladder({ node: node("deep") })).toEqual({ kind: "none", reason: "hardness", hardness: 3 });
   });
 
-  it("GATH-9: every hard-enough tool needs more base skill, naming the lowest", () => {
-    expect(ladder({ baseSkill: 5, effectiveSkill: 30 })).toEqual({ kind: "none", reason: "skill", skill: 10 });
+  it("GATH-9: every hard-enough tool needs more effective skill, naming the lowest", () => {
+    expect(ladder({ effectiveSkill: 9 })).toEqual({ kind: "none", reason: "skill", skill: 10 });
   });
 
   it("GATH-9: usable tools that do no damage", () => {
     const harmless = fixtureData({
       formula: { id: "placeholder-linear", params: { ipPerSkill: 1, baseDamage: 0, damagePerIp: 0, maxDamage: 10 }, source: "placeholder" },
     });
-    const l = buildLadder({ data: harmless, node: node("ore"), baseSkill: 10, effectiveSkill: 10, multiplierPct: 0, owned: null });
+    const l = buildLadder({ data: harmless, node: node("ore"), effectiveSkill: 10, multiplierPct: 0, owned: null });
     expect(l).toEqual({ kind: "none", reason: "damage" });
   });
 
@@ -209,7 +209,7 @@ describe("GATH-9 unbreakable setups", () => {
       formula: { id: "placeholder-linear", params: { ipPerSkill: 1, baseDamage: 0, damagePerIp: 0, maxDamage: 10 }, source: "placeholder" },
     });
     const owned = { tools: new Set(["pick_b"]), oils: new Set<string>() };
-    const l = buildLadder({ data: harmless, node: node("ore"), baseSkill: 10, effectiveSkill: 10, multiplierPct: 0, owned });
+    const l = buildLadder({ data: harmless, node: node("ore"), effectiveSkill: 10, multiplierPct: 0, owned });
     expect(l).toEqual({ kind: "none", reason: "damage" });
   });
 

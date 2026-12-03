@@ -1,4 +1,4 @@
-/** The Gathering Optimizer page (GATH): pick a node, enter skill and buffs, and read
+/** The Gathering Optimizer page (GATH): pick a node, enter an effective level, and read
  * the ladder of hit counts with the lowest-IP tool + oil for each. Everything is
  * computed in the browser from `data/gathering.json`; nothing is sent anywhere
  * (ADR 0018). */
@@ -8,11 +8,11 @@ import { tools as registry } from "../registry.tsx";
 import { buffSlotsFor, nodesFor } from "./engine/catalog.ts";
 import { validateGatheringData } from "./engine/data.ts";
 import { buildLadder, type Combo, type Ladder } from "./engine/ladder.ts";
-import { buffEffects } from "./engine/model.ts";
+import { damageMultiplierPct } from "./engine/model.ts";
 import type { Buff, GatheringData, Profession } from "./engine/types.ts";
 import {
   clampInt,
-  MAX_CUSTOM_BONUS,
+  maxEffectiveLevel,
   readPrefs,
   writePrefs,
   type GatheringPrefs,
@@ -25,21 +25,13 @@ const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 const comboName = (c: Combo) => c.tool.name + (c.oil ? ` + ${c.oil.name}` : "");
 
-/** GATH-16: "+5 skill", "+10 % damage". */
-function buffEffect(b: Buff): string {
-  const parts: string[] = [];
-  if (b.skillBonus > 0) parts.push(`+${b.skillBonus} skill`);
-  if ((b.damageMultiplierPct ?? 0) > 0) parts.push(`+${b.damageMultiplierPct} % damage`);
-  return parts.join(", ");
-}
-
 /** GATH-9: why nothing can break the node. */
 function noneMessage(l: Extract<Ladder, { kind: "none" }>, profession: Profession): string {
   switch (l.reason) {
     case "hardness":
       return `No tool is hard enough (needs hardness ${l.hardness})`;
     case "skill":
-      return `Needs ${profession} skill ${l.skill}`;
+      return `Needs ${profession} level ${l.skill}`;
     case "owned":
       return "None of your owned tools can break this. Turn off Only what I own to see what would.";
     case "damage":
@@ -117,7 +109,7 @@ export function GatheringView({ data }: { data: GatheringData }) {
   const selected = slots
     .map(({ slot, buffs }) => buffs.find((b) => b.id === mine.buffs[slot]))
     .filter((b): b is Buff => b !== undefined);
-  const effects = buffEffects(data, profession, mine.skill, selected, mine.custom);
+  const multiplierPct = damageMultiplierPct(data, profession, selected);
 
   const setMine = (patch: Partial<ProfessionPrefs>) =>
     setPrefs((p) => ({ ...p, [p.profession]: { ...p[p.profession], ...patch } }));
@@ -133,15 +125,14 @@ export function GatheringView({ data }: { data: GatheringData }) {
         ? buildLadder({
             data,
             node,
-            baseSkill: mine.skill,
-            effectiveSkill: effects.effectiveSkill,
-            multiplierPct: effects.multiplierPct,
+            effectiveSkill: mine.skill,
+            multiplierPct,
             owned: prefs.ownedOnly
               ? { tools: new Set(prefs.ownedTools), oils: new Set(prefs.ownedOils) }
               : null,
           })
         : null,
-    [data, node, mine.skill, effects.effectiveSkill, effects.multiplierPct, prefs.ownedOnly, prefs.ownedTools, prefs.ownedOils],
+    [data, node, mine.skill, multiplierPct, prefs.ownedOnly, prefs.ownedTools, prefs.ownedOils],
   );
 
   return (
@@ -187,16 +178,17 @@ export function GatheringView({ data }: { data: GatheringData }) {
 
         <div className="gath-field-row">
           <label className="gath-field">
-            Skill
+            Effective level
             <input
               type="number"
-              aria-label="Skill"
+              aria-label="Effective level"
               min={0}
-              max={data.meta.maxSkill}
+              max={maxEffectiveLevel(data)}
               value={mine.skill}
-              onChange={(e) => setMine({ skill: clampInt(e.target.value, data.meta.maxSkill) })}
+              onChange={(e) => setMine({ skill: clampInt(e.target.value, maxEffectiveLevel(data)) })}
             />
           </label>
+          <span className="gath-level-hint">your level + buffs</span>
           {slots.map(({ slot, buffs }) => {
             const chosen = buffs.find((b) => b.id === mine.buffs[slot]);
             return (
@@ -213,25 +205,13 @@ export function GatheringView({ data }: { data: GatheringData }) {
                   <option value="">none</option>
                   {buffs.map((b) => (
                     <option key={b.id} value={b.id}>
-                      {b.name} ({buffEffect(b)})
+                      {b.name} (+{b.damageMultiplierPct} % damage)
                     </option>
                   ))}
                 </select>
               </label>
             );
           })}
-          <label className="gath-field">
-            Custom
-            <input
-              type="number"
-              aria-label="Custom skill bonus"
-              min={0}
-              max={MAX_CUSTOM_BONUS}
-              value={mine.custom}
-              onChange={(e) => setMine({ custom: clampInt(e.target.value, MAX_CUSTOM_BONUS) })}
-            />
-          </label>
-          <span className="gath-effective">→ effective skill {effects.effectiveSkill}</span>
         </div>
 
         <label className="toolbar-check">

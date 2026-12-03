@@ -36,9 +36,8 @@ export function fixtureData(overrides: Partial<GatheringData> = {}): GatheringDa
       { id: "tree", name: "Tree", profession: "woodcutting", hardness: 1, hp: 100, source: "placeholder" },
     ],
     buffs: [
-      { id: "buff_plus", name: "Plus Five", slot: "buff", professions: ["mining", "woodcutting"], skillBonus: 5, source: "placeholder" },
-      { id: "buff_food", name: "Miner Food", slot: "food", professions: ["mining"], skillBonus: 2, source: "placeholder" },
-      { id: "buff_mult", name: "Mighty", slot: "multiplier", professions: ["mining", "woodcutting"], skillBonus: 0, damageMultiplierPct: 50, source: "placeholder" },
+      { id: "buff_mult", name: "Mighty", slot: "multiplier", professions: ["mining", "woodcutting"], damageMultiplierPct: 50, source: "placeholder" },
+      { id: "buff_food", name: "Miner Food", slot: "food", professions: ["mining"], damageMultiplierPct: 20, source: "placeholder" },
     ],
   };
   return { ...base, ...overrides };

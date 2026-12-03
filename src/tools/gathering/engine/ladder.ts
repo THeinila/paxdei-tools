@@ -11,9 +11,7 @@ export interface Owned {
 export interface LadderInput {
   data: GatheringData;
   node: GatherNode;
-  /** Gates min skill (GATH-4). Buffs don't count. */
-  baseSkill: number;
-  /** Base skill plus buffs (GDAT-9). Sets skill IP. */
+  /** Level plus level buffs (GATH-10). Sets skill IP and gates min skill (GATH-4). */
   effectiveSkill: number;
   multiplierPct: number;
   /** "Only what I own" (GATH-12); null when the toggle is off. */
@@ -89,22 +87,22 @@ function compareCombos(a: Combo, b: Combo): number {
 
 /** GATH-9: why nothing can break the node, checking the causes in order. */
 function whyNone(input: LadderInput, ownedBlocked: boolean): Ladder {
-  const { data, node, baseSkill } = input;
+  const { data, node, effectiveSkill } = input;
   const hardEnough = data.tools.filter((t) => t.profession === node.profession && t.hardness >= node.hardness);
   if (hardEnough.length === 0) return { kind: "none", reason: "hardness", hardness: node.hardness };
-  if (hardEnough.every((t) => t.minSkill > baseSkill)) {
+  if (hardEnough.every((t) => t.minSkill > effectiveSkill)) {
     return { kind: "none", reason: "skill", skill: Math.min(...hardEnough.map((t) => t.minSkill)) };
   }
   return ownedBlocked ? { kind: "none", reason: "owned" } : { kind: "none", reason: "damage" };
 }
 
 export function buildLadder(input: LadderInput): Ladder {
-  const { data, node, baseSkill, effectiveSkill, multiplierPct, owned } = input;
+  const { data, node, effectiveSkill, multiplierPct, owned } = input;
   const skillIp = skillItemPower(data, effectiveSkill);
 
   // GATH-4: usable tools, each alone and with each single oil (oils don't stack).
   const canUse = (t: Tool) =>
-    t.profession === node.profession && t.hardness >= node.hardness && t.minSkill <= baseSkill;
+    t.profession === node.profession && t.hardness >= node.hardness && t.minSkill <= effectiveSkill;
   const usableTools = data.tools.filter(canUse);
   const tools = owned ? usableTools.filter((t) => owned.tools.has(t.id)) : usableTools;
   const oils = owned ? data.oils.filter((o) => owned.oils.has(o.id)) : data.oils;

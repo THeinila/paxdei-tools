@@ -37,7 +37,7 @@ const ladderRows = () =>
 function openOreAtSkill10(data?: GatheringData) {
   open(data);
   choose("Node", "ore");
-  type("Skill", "10");
+  type("Effective level", "10");
 }
 
 describe("GATH-1 landing page", () => {
@@ -144,19 +144,20 @@ describe("GATH-9 unbreakable", () => {
     expect(document.querySelector(".gath-ladder")).toBeNull();
   });
 
-  it("GATH-9: base skill too low, even with buffs", () => {
+  it("GATH-9: effective level too low", () => {
     open();
     choose("Node", "ore");
-    type("Skill", "5");
-    type("Custom skill bonus", "20");
-    expect(screen.getByText("Needs mining skill 10")).toBeTruthy();
+    type("Effective level", "9");
+    expect(screen.getByText("Needs mining level 10")).toBeTruthy();
+    type("Effective level", "10");
+    expect(screen.queryByText("Needs mining level 10")).toBeNull();
   });
 
   it("GATH-9: usable tools that do no damage", () => {
     const d = fixtureData();
     open({ ...d, formula: { ...d.formula, params: { ...d.formula.params, damagePerIp: 0 } } });
     choose("Node", "ore");
-    type("Skill", "10");
+    type("Effective level", "10");
     expect(screen.getByText("No usable tool does any damage to this.")).toBeTruthy();
   });
 
@@ -169,32 +170,47 @@ describe("GATH-9 unbreakable", () => {
   });
 });
 
-describe("GATH-10 skill input", () => {
-  it("GATH-10: skill is clamped to 0…maxSkill and a blank counts as 0", () => {
+describe("GATH-10 effective level input", () => {
+  it("GATH-10: the level is clamped to 0…twice maxSkill and a blank counts as 0", () => {
     open();
-    type("Skill", "55");
-    expect(input("Skill").value).toBe("40");
-    type("Skill", "");
-    expect(input("Skill").value).toBe("0");
+    type("Effective level", "95");
+    expect(input("Effective level").value).toBe("80");
+    expect(input("Effective level").max).toBe("80");
+    type("Effective level", "");
+    expect(input("Effective level").value).toBe("0");
   });
 
-  it("GATH-10: skill is kept per profession", () => {
+  it("GATH-10: it's the only skill input, with a hint that buffs are included", () => {
     open();
-    type("Skill", "12");
+    expect(screen.getAllByRole("spinbutton")).toEqual([input("Effective level")]);
+    expect(screen.getAllByRole("combobox")).toEqual([select("Node")]);
+    expect(screen.getByText("your level + buffs")).toBeTruthy();
+  });
+
+  it("GATH-10: a level past the normal cap sets the skill IP", () => {
+    open();
+    choose("Node", "ore");
+    type("Effective level", "47");
+    expect(document.querySelector(".gath-ip")!.getAttribute("title")).toContain("+ skill 47");
+  });
+
+  it("GATH-10: the level is kept per profession", () => {
+    open();
+    type("Effective level", "12");
     fireEvent.click(screen.getByRole("button", { name: "Woodcutting" }));
-    expect(input("Skill").value).toBe("0");
+    expect(input("Effective level").value).toBe("0");
     fireEvent.click(screen.getByRole("button", { name: "Mining" }));
-    expect(input("Skill").value).toBe("12");
+    expect(input("Effective level").value).toBe("12");
   });
 });
 
 describe("GATH-17 no provenance labels", () => {
   it("GATH-17: no banner or label for placeholder or community values, and the footer shows only the date", () => {
     const d = fixtureData();
-    const { container } = open({ ...d, meta: { ...d.meta, gameVersion: "placeholder version" } });
+    const { container } = open(withMultiplier({ ...d, meta: { ...d.meta, gameVersion: "placeholder version" } }));
     for (const node of ["ore", "rock"]) { // placeholder, community
       choose("Node", node);
-      choose("Buff buff", "buff_plus"); // placeholder
+      choose("Multiplier buff", "buff_mult"); // placeholder
       expect(container.textContent).not.toMatch(/placeholder|unverified/i);
     }
     expect(screen.getByText(`Data updated ${d.meta.updated}`)).toBeTruthy();
@@ -227,23 +243,21 @@ describe("GATH-12 owned items", () => {
 
 describe("GATH-13 remembered inputs", () => {
   it("GATH-13: inputs survive leaving and reopening the page", () => {
-    const first = open();
+    const first = open(withMultiplier());
     choose("Node", "ore");
-    type("Skill", "25");
-    choose("Buff buff", "buff_plus");
-    type("Custom skill bonus", "2");
+    type("Effective level", "25");
+    choose("Multiplier buff", "buff_mult");
     fireEvent.click(screen.getByRole("checkbox", { name: "Only what I own" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "Pick C" }));
     fireEvent.click(screen.getByRole("button", { name: "Woodcutting" }));
     first.unmount();
 
-    open();
+    open(withMultiplier());
     expect(screen.getByRole("button", { name: "Woodcutting" }).getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(screen.getByRole("button", { name: "Mining" }));
     expect(select("Node").value).toBe("ore");
-    expect(input("Skill").value).toBe("25");
-    expect(select("Buff buff").value).toBe("buff_plus");
-    expect(input("Custom skill bonus").value).toBe("2");
+    expect(input("Effective level").value).toBe("25");
+    expect(select("Multiplier buff").value).toBe("buff_mult");
     expect((screen.getByRole("checkbox", { name: "Pick C" }) as HTMLInputElement).checked).toBe(true);
     expect(localStorage.getItem(PREFS_KEY)).not.toBeNull();
   });
@@ -255,10 +269,10 @@ describe("GATH-14 live updates", () => {
     vi.stubGlobal("fetch", fetchSpy);
     openOreAtSkill10();
     expect(ladderRows()[0]![0]).toBe("6");
-    act(() => type("Skill", "20"));
+    act(() => type("Effective level", "20"));
     expect(ladderRows().at(-2)![2]).toBe("Pick C + Oil Two"); // best at skill 20
     fireEvent.click(screen.getByRole("button", { name: "Woodcutting" }));
-    choose("Buff buff", "buff_plus");
+    type("Effective level", "5");
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 });
@@ -279,33 +293,11 @@ describe("GATH-15 multiplier buffs", () => {
 
 describe("GATH-16 named buffs", () => {
   it("GATH-16: one picker per slot, offering none and each buff with its effect", () => {
-    open();
-    expect([...select("Buff buff").options].map((o) => o.text)).toEqual(["none", "Plus Five (+5 skill)"]);
-    expect([...select("Food buff").options].map((o) => o.text)).toEqual(["none", "Miner Food (+2 skill)"]);
-    fireEvent.click(screen.getByRole("button", { name: "Woodcutting" }));
-    expect(screen.queryByRole("combobox", { name: "Food buff" })).toBeNull(); // mining-only food
-  });
-
-  it("GATH-16: an effect label shows the multiplier", () => {
     open(withMultiplier());
     expect([...select("Multiplier buff").options].map((o) => o.text)).toEqual(["none", "Mighty (+50 % damage)"]);
-  });
-
-  it("GATH-16: buffs and the custom bonus add to the effective skill shown, past the cap", () => {
-    open();
-    type("Skill", "40");
-    choose("Buff buff", "buff_plus");
-    choose("Food buff", "buff_food");
-    type("Custom skill bonus", "3");
-    expect(document.querySelector(".gath-effective")!.textContent).toBe("→ effective skill 50");
-    choose("Food buff", "");
-    expect(document.querySelector(".gath-effective")!.textContent).toBe("→ effective skill 48");
-  });
-
-  it("GATH-16: the custom bonus is clamped to 0…20", () => {
-    open();
-    type("Custom skill bonus", "35");
-    expect(input("Custom skill bonus").value).toBe("20");
+    expect([...select("Food buff").options].map((o) => o.text)).toEqual(["none", "Miner Food (+20 % damage)"]);
+    fireEvent.click(screen.getByRole("button", { name: "Woodcutting" }));
+    expect(screen.queryByRole("combobox", { name: "Food buff" })).toBeNull(); // mining-only food
   });
 });
 

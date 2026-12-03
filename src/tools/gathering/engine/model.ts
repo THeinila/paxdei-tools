@@ -1,4 +1,4 @@
-/** The game model, with no UI: total IP, damage, hits and buff effects. */
+/** The game model, with no UI: total IP, damage, hits and the damage multiplier. */
 import { getFormula, type Formula } from "./formulas.ts";
 import type { Buff, GatheringData, Oil, Profession, Tool } from "./types.ts";
 
@@ -36,29 +36,15 @@ export function hitsToBreak(hp: number, damage: number): number | null {
   return Math.max(1, Math.ceil(hp / damage - ROUNDING_SLACK));
 }
 
-export interface BuffEffects {
-  effectiveSkill: number;
-  multiplierPct: number;
-}
-
-/** GDAT-9: the selected buffs (at most one per slot) plus the custom bonus. Buffs for
- * other professions add nothing. Effective skill isn't capped at `maxSkill`. */
-export function buffEffects(
-  data: GatheringData,
-  profession: Profession,
-  baseSkill: number,
-  selected: readonly Buff[],
-  customBonus: number,
-): BuffEffects {
+/** GDAT-9: the selected buffs (at most one per slot) added up. Buffs for other
+ * professions add nothing, and neither does any buff while the feature is off. */
+export function damageMultiplierPct(data: GatheringData, profession: Profession, selected: readonly Buff[]): number {
   const slots = new Set<string>();
-  let effectiveSkill = baseSkill + customBonus;
-  let multiplierPct = 0;
+  let pct = 0;
   for (const b of selected) {
     if (slots.has(b.slot)) throw new Error(`two buffs selected in slot ${b.slot}`);
     slots.add(b.slot);
-    if (!b.professions.includes(profession)) continue;
-    effectiveSkill += b.skillBonus;
-    multiplierPct += b.damageMultiplierPct ?? 0;
+    if (b.professions.includes(profession)) pct += b.damageMultiplierPct;
   }
-  return { effectiveSkill, multiplierPct: data.meta.features.damageMultiplier ? multiplierPct : 0 };
+  return data.meta.features.damageMultiplier ? pct : 0;
 }

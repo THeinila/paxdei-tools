@@ -50,9 +50,8 @@ export interface Buff extends Provenance {
   /** At most one buff per slot can be active (GDAT-9). */
   slot: string;
   professions: Profession[];
-  skillBonus: number;
-  /** The planned damage-multiplier buff; counts only when the feature is on. */
-  damageMultiplierPct?: number;
+  /** Counts only when `features.damageMultiplier` is on. */
+  damageMultiplierPct: number;
 }
 
 export interface FormulaRef extends Provenance {
@@ -64,7 +63,7 @@ export interface GatheringData {
   meta: {
     updated: string;
     gameVersion: string;
-    /** The normal skill cap. Buffs can take effective skill past it. */
+    /** The normal skill cap. Level buffs can take effective skill past it. */
     maxSkill: number;
     /** The highest total Item Power the ladder searches. */
     ipCap: number;
