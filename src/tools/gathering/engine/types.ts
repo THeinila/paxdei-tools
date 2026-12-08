@@ -44,16 +44,6 @@ export interface GatherNode extends Provenance {
   hp: number;
 }
 
-export interface Buff extends Provenance {
-  id: string;
-  name: string;
-  /** At most one buff per slot can be active (GDAT-9). */
-  slot: string;
-  professions: Profession[];
-  /** Counts only when `features.damageMultiplier` is on. */
-  damageMultiplierPct: number;
-}
-
 export interface FormulaRef extends Provenance {
   id: string;
   params: Record<string, number>;
@@ -67,11 +57,9 @@ export interface GatheringData {
     maxSkill: number;
     /** The highest total Item Power the ladder searches. */
     ipCap: number;
-    features: { damageMultiplier: boolean };
   };
   formula: FormulaRef;
   tools: Tool[];
   oils: Oil[];
   nodes: GatherNode[];
-  buffs: Buff[];
 }

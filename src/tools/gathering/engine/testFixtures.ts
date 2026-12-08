@@ -12,7 +12,6 @@ export function fixtureData(overrides: Partial<GatheringData> = {}): GatheringDa
       gameVersion: "test",
       maxSkill: 40,
       ipCap: 1000,
-      features: { damageMultiplier: false },
     },
     formula: {
       id: "placeholder-linear",
@@ -35,18 +34,10 @@ export function fixtureData(overrides: Partial<GatheringData> = {}): GatheringDa
       { id: "deep", name: "Deep Ore", profession: "mining", hardness: 3, hp: 100, source: "placeholder" },
       { id: "tree", name: "Tree", profession: "woodcutting", hardness: 1, hp: 100, source: "placeholder" },
     ],
-    buffs: [
-      { id: "buff_mult", name: "Mighty", slot: "multiplier", professions: ["mining", "woodcutting"], damageMultiplierPct: 50, source: "placeholder" },
-      { id: "buff_food", name: "Miner Food", slot: "food", professions: ["mining"], damageMultiplierPct: 20, source: "placeholder" },
-    ],
   };
   return { ...base, ...overrides };
 }
 
-/** The fixture with the planned damage multiplier switched on. */
-export function withMultiplier(data: GatheringData = fixtureData()): GatheringData {
-  return { ...data, meta: { ...data.meta, features: { damageMultiplier: true } } };
-}
 
 /** A module-shaped wrapper, for swapping `data/gathering.json` in component tests. */
 export function gatheringModule(data: GatheringData = fixtureData()) {

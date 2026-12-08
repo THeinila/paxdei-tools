@@ -2,7 +2,7 @@
  * Everything read back is sanitized against the current data file, so a value
  * from an older file, a hand edit or a half-written write can't reach the page. */
 import { readKey, writeKey } from "../../planner/lib/storage.ts";
-import { buffSlotsFor, nodesFor } from "../engine/catalog.ts";
+import { nodesFor } from "../engine/catalog.ts";
 import { PROFESSIONS, type GatheringData, type Profession } from "../engine/types.ts";
 
 export const PREFS_KEY = "pd.gathering.v1";
@@ -14,8 +14,8 @@ export interface ProfessionPrefs {
   nodeId: string;
   /** The effective level: level plus level buffs (GATH-10). */
   skill: number;
-  /** slot → buff id */
-  buffs: Record<string, string>;
+  /** Damage multiplier, 1.00 to 4.00 (GATH-15). */
+  multiplier: number;
 }
 
 export interface GatheringPrefs {
@@ -34,6 +34,15 @@ export function clampInt(value: unknown, max: number): number {
   return Math.min(max, Math.max(0, Math.trunc(n)));
 }
 
+/** GATH-15: a number from 1.00 to 4.00, rounded to 2 decimals. A comma counts as the
+ * decimal point; blanks and junk count as 1. */
+export function clampMultiplier(value: unknown): number {
+  const n =
+    typeof value === "number" ? value : typeof value === "string" ? Number(value.trim().replace(",", ".")) : NaN;
+  if (!Number.isFinite(n) || (typeof value === "string" && value.trim() === "")) return 1;
+  return Math.round(Math.min(4, Math.max(1, n)) * 100) / 100;
+}
+
 const isObj = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 
@@ -48,17 +57,10 @@ function sanitizeProfession(data: GatheringData, profession: Profession, raw: un
   const v = isObj(raw) ? raw : {};
   const nodes = nodesFor(data, profession);
   const nodeId = nodes.some((n) => n.id === v.nodeId) ? (v.nodeId as string) : (nodes[0]?.id ?? "");
-  const buffs: Record<string, string> = {};
-  if (isObj(v.buffs)) {
-    for (const { slot, buffs: offered } of buffSlotsFor(data, profession)) {
-      const id = v.buffs[slot];
-      if (offered.some((b) => b.id === id)) buffs[slot] = id as string;
-    }
-  }
   return {
     nodeId,
     skill: clampInt(storedLevel(v), maxEffectiveLevel(data)),
-    buffs,
+    multiplier: clampMultiplier(v.multiplier),
   };
 }
 
@@ -80,7 +82,7 @@ export function sanitizePrefs(data: GatheringData, raw: unknown): GatheringPrefs
   };
 }
 
-/** GATH-13: Mining, the first node, level 0, no buffs, toggle off. */
+/** GATH-13: Mining, the first node, level 0, multiplier 1, toggle off. */
 export function defaultPrefs(data: GatheringData): GatheringPrefs {
   return sanitizePrefs(data, {});
 }

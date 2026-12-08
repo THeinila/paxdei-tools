@@ -13,7 +13,8 @@ export interface LadderInput {
   node: GatherNode;
   /** Level plus level buffs (GATH-10). Sets skill IP and gates min skill (GATH-4). */
   effectiveSkill: number;
-  multiplierPct: number;
+  /** Damage multiplier, 1.00 to 4.00 (GATH-15). */
+  multiplier: number;
   /** "Only what I own" (GATH-12); null when the toggle is off. */
   owned: Owned | null;
 }
@@ -52,12 +53,12 @@ export type Ladder =
 export function thresholdIp(
   data: GatheringData,
   hp: number,
-  multiplierPct: number,
+  multiplier: number,
   n: number,
   cap: number = data.meta.ipCap,
 ): number | null {
   const reaches = (ip: number) => {
-    const hits = hitsToBreak(hp, damagePerHit(data, ip, multiplierPct));
+    const hits = hitsToBreak(hp, damagePerHit(data, ip, multiplier));
     return hits !== null && hits <= n;
   };
   let hi = cap;
@@ -97,7 +98,7 @@ function whyNone(input: LadderInput, ownedBlocked: boolean): Ladder {
 }
 
 export function buildLadder(input: LadderInput): Ladder {
-  const { data, node, effectiveSkill, multiplierPct, owned } = input;
+  const { data, node, effectiveSkill, multiplier, owned } = input;
   const skillIp = skillItemPower(data, effectiveSkill);
 
   // GATH-4: usable tools, each alone and with each single oil (oils don't stack).
@@ -111,7 +112,7 @@ export function buildLadder(input: LadderInput): Ladder {
   for (const tool of tools) {
     for (const oil of [undefined, ...oils]) {
       const ip = totalItemPower(data, tool, oil, effectiveSkill);
-      const hits = hitsToBreak(node.hp, damagePerHit(data, ip, multiplierPct));
+      const hits = hitsToBreak(node.hp, damagePerHit(data, ip, multiplier));
       if (hits === null) continue;
       combos.push({ tool, oil, ip, hits, parts: { tool: tool.itemPower, oil: oil?.itemPower ?? 0, skill: skillIp } });
     }
@@ -128,12 +129,12 @@ export function buildLadder(input: LadderInput): Ladder {
   const rows: LadderRow[] = counts.map((hits) => {
     const combo = combos.find((c) => c.hits <= hits)!; // sorted, so the lowest-IP one
     // The combo reaches `hits` at an IP ≤ cap, so a threshold exists.
-    const needsIp = thresholdIp(data, node.hp, multiplierPct, hits, cap)!;
+    const needsIp = thresholdIp(data, node.hp, multiplier, hits, cap)!;
     return { hits, needsIp, combo, surplus: combo.ip - needsIp };
   });
 
   const best = counts.at(-1)!;
   const next =
-    best > 1 ? { hits: best - 1, needsIp: thresholdIp(data, node.hp, multiplierPct, best - 1, cap), cap } : null;
+    best > 1 ? { hits: best - 1, needsIp: thresholdIp(data, node.hp, multiplier, best - 1, cap), cap } : null;
   return { kind: "rows", rows, next };
 }

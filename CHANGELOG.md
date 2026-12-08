@@ -11,6 +11,9 @@ See [RELEASING.md](RELEASING.md) for how versions are bumped.
 - **GATH-4, 9, 10, 13, 15, 16; GDAT-1, 8, 9:** one **Effective level** field (level + all level
   buffs) replaces the skill field, the skill buff picker and the custom +N. Saved inputs carry
   over. A tool's min skill is now checked against the effective level.
+- **GATH-3, 13, 15, 17; GDAT-1, 2, 3, 7, 8:** damage buffs are shown, as a typed **Damage
+  multiplier** from 1.00 to 4.00. The buff pickers (GATH-16, GDAT-9) and the data file's buff list
+  and feature flag are gone.
 
 ## [1.6.0] — 2026-12-03
 

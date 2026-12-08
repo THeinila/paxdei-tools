@@ -3,10 +3,7 @@
     "updated": "2026-12-02",
     "gameVersion": "placeholder — not checked against a game version",
     "maxSkill": 40,
-    "ipCap": 2000,
-    "features": {
-      "damageMultiplier": false
-    }
+    "ipCap": 2000
   },
   "formula": {
     "id": "linear-floor",
@@ -711,20 +708,6 @@
       "hp": 85,
       "source": "community",
       "note": "HP and hardness from gaming.tools (2026-08-20)."
-    }
-  ],
-  "buffs": [
-    {
-      "id": "buff_planned_multiplier",
-      "name": "Placeholder Damage Buff (next patch)",
-      "slot": "multiplier",
-      "professions": [
-        "mining",
-        "woodcutting"
-      ],
-      "damageMultiplierPct": 10,
-      "source": "placeholder",
-      "note": "Planned for the next game patch; value invented."
     }
   ]
 }

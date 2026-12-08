@@ -818,7 +818,8 @@ input[type="number"] {
   color: var(--muted);
   font-size: 13px;
 }
-.gath-field input[type="number"] {
+.gath-field input[type="number"],
+.gath-field input.gath-multiplier {
   width: 64px;
 }
 .gath-node,

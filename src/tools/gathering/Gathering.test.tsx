@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import AppShell from "../../shell/AppShell.tsx";
 import Home from "../../shell/Home.tsx";
 import { tools } from "../registry.tsx";
-import { fixtureData, withMultiplier } from "./engine/testFixtures.ts";
+import { fixtureData } from "./engine/testFixtures.ts";
 import type { GatheringData } from "./engine/types.ts";
 import { GatheringView } from "./Gathering.tsx";
 import { PREFS_KEY } from "./lib/prefs.ts";
@@ -28,6 +28,8 @@ const select = (name: string) => screen.getByRole("combobox", { name }) as HTMLS
 const input = (name: string) => screen.getByRole("spinbutton", { name }) as HTMLInputElement;
 const choose = (name: string, value: string) => fireEvent.change(select(name), { target: { value } });
 const type = (name: string, value: string) => fireEvent.change(input(name), { target: { value } });
+const multiplier = () => screen.getByRole("textbox", { name: "Damage multiplier" }) as HTMLInputElement;
+const typeMultiplier = (value: string) => fireEvent.change(multiplier(), { target: { value } });
 const ladderRows = () =>
   [...document.querySelectorAll(".gath-ladder tbody tr")].map((tr) =>
     [...tr.querySelectorAll("td")].map((td) => td.textContent!.trim()),
@@ -207,10 +209,9 @@ describe("GATH-10 effective level input", () => {
 describe("GATH-17 no provenance labels", () => {
   it("GATH-17: no banner or label for placeholder or community values, and the footer shows only the date", () => {
     const d = fixtureData();
-    const { container } = open(withMultiplier({ ...d, meta: { ...d.meta, gameVersion: "placeholder version" } }));
+    const { container } = open({ ...d, meta: { ...d.meta, gameVersion: "placeholder version" } });
     for (const node of ["ore", "rock"]) { // placeholder, community
-      choose("Node", node);
-      choose("Multiplier buff", "buff_mult"); // placeholder
+      choose("Node", node);      typeMultiplier("2");
       expect(container.textContent).not.toMatch(/placeholder|unverified/i);
     }
     expect(screen.getByText(`Data updated ${d.meta.updated}`)).toBeTruthy();
@@ -243,21 +244,19 @@ describe("GATH-12 owned items", () => {
 
 describe("GATH-13 remembered inputs", () => {
   it("GATH-13: inputs survive leaving and reopening the page", () => {
-    const first = open(withMultiplier());
+    const first = open();
     choose("Node", "ore");
-    type("Effective level", "25");
-    choose("Multiplier buff", "buff_mult");
+    type("Effective level", "25");    typeMultiplier("1.75");
     fireEvent.click(screen.getByRole("checkbox", { name: "Only what I own" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "Pick C" }));
     fireEvent.click(screen.getByRole("button", { name: "Woodcutting" }));
     first.unmount();
 
-    open(withMultiplier());
+    open();
     expect(screen.getByRole("button", { name: "Woodcutting" }).getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(screen.getByRole("button", { name: "Mining" }));
     expect(select("Node").value).toBe("ore");
-    expect(input("Effective level").value).toBe("25");
-    expect(select("Multiplier buff").value).toBe("buff_mult");
+    expect(input("Effective level").value).toBe("25");    expect(multiplier().value).toBe("1.75");
     expect((screen.getByRole("checkbox", { name: "Pick C" }) as HTMLInputElement).checked).toBe(true);
     expect(localStorage.getItem(PREFS_KEY)).not.toBeNull();
   });
@@ -271,33 +270,49 @@ describe("GATH-14 live updates", () => {
     expect(ladderRows()[0]![0]).toBe("6");
     act(() => type("Effective level", "20"));
     expect(ladderRows().at(-2)![2]).toBe("Pick C + Oil Two"); // best at skill 20
-    fireEvent.click(screen.getByRole("button", { name: "Woodcutting" }));
-    type("Effective level", "5");
+    fireEvent.click(screen.getByRole("button", { name: "Woodcutting" }));    type("Effective level", "5");
+    typeMultiplier("2");
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 });
 
-describe("GATH-15 multiplier buffs", () => {
-  it("GATH-15: no multiplier picker while the feature is off", () => {
+describe("GATH-15 damage multiplier", () => {
+  it("GATH-15: a typed field starting at 1.00, with no hint and no buff pickers", () => {
     open();
-    expect(screen.queryByRole("combobox", { name: "Multiplier buff" })).toBeNull();
+    expect(multiplier().value).toBe("1.00");
+    expect(multiplier().getAttribute("inputmode")).toBe("decimal");
+    expect(screen.queryByText("1.00 to 4.00")).toBeNull();
+    expect(screen.queryByRole("combobox", { name: /buff/i })).toBeNull();
   });
 
-  it("GATH-15: when on, multiplier buffs are offered and apply", () => {
-    openOreAtSkill10(withMultiplier());
-    choose("Multiplier buff", "buff_mult");
+  it("GATH-15: the multiplier applies to damage as it's typed, with a comma or a point", () => {
+    openOreAtSkill10();
+    typeMultiplier("1.5");
     // ×1.5 damage: Pick B (210) does 31.5 → 4 hits; + Oil Two (310) does 46.5 → 3 hits.
     expect(ladderRows().map((r) => r[0])).toEqual(["4", "★ 3 Best", "2"]);
+    typeMultiplier("2,5");
+    // ×2.5: Pick B (210) does 52.5 → 3 hits; + Oil One (260) does 65 → 2 hits.
+    expect(ladderRows().map((r) => r[0])).toEqual(["3", "★ 2 Best", "1"]);
+    expect(multiplier().value).toBe("2,5"); // what was typed stays while typing
   });
-});
 
-describe("GATH-16 named buffs", () => {
-  it("GATH-16: one picker per slot, offering none and each buff with its effect", () => {
-    open(withMultiplier());
-    expect([...select("Multiplier buff").options].map((o) => o.text)).toEqual(["none", "Mighty (+50 % damage)"]);
-    expect([...select("Food buff").options].map((o) => o.text)).toEqual(["none", "Miner Food (+20 % damage)"]);
+  it("GATH-15: leaving the field shows the value used: clamped, rounded, blank as 1.00", () => {
+    open();
+    for (const [typed, shown] of [["9", "4.00"], ["0.5", "1.00"], ["1.234", "1.23"], ["", "1.00"], ["abc", "1.00"], ["3,1", "3.10"]]) {
+      typeMultiplier(typed!);
+      fireEvent.blur(multiplier());
+      expect(multiplier().value, typed).toBe(shown);
+    }
+  });
+
+  it("GATH-15: it's kept per profession", () => {
+    open();
+    typeMultiplier("2");
+    fireEvent.blur(multiplier());
     fireEvent.click(screen.getByRole("button", { name: "Woodcutting" }));
-    expect(screen.queryByRole("combobox", { name: "Food buff" })).toBeNull(); // mining-only food
+    expect(multiplier().value).toBe("1.00");
+    fireEvent.click(screen.getByRole("button", { name: "Mining" }));
+    expect(multiplier().value).toBe("2.00");
   });
 });
 

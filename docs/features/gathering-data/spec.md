@@ -1,5 +1,5 @@
 # Gathering data and damage formula
-Key: GDAT · Status: Implemented · Owner: — · Updated: 2026-12-04
+Key: GDAT · Status: Implemented · Owner: — · Updated: 2026-12-08
 
 ## Story
 As a maintainer, I want the tool, oil and node values and the damage formula kept in one
@@ -21,15 +21,12 @@ changes.
   - **oil**: an enchanting consumable that adds Item Power to a tool. A tool carries one oil
     at most; oils don't stack.
   - **node**: a gatherable thing with HP and hardness: an ore vein, a stone, a tree.
-  - **buff**: a named effect carrying a damage multiplier (planned) for some professions. It
-    has a **slot**, and a player has at most one buff per slot.
   - **effective skill**: the player's skill level plus all their skill level buffs, entered as
     one number (GATH-10).
   - **skill IP**: the Item Power that effective skill adds, from the formula.
   - **total IP**: tool Item Power + oil Item Power + skill IP.
-  - **damage multiplier**: the sum of the selected buffs' `damageMultiplierPct`, for a planned
-    buff (next game patch, values unknown). It counts as 0 until
-    `meta.features.damageMultiplier` is `true`.
+  - **damage multiplier**: a number from 1.00 to 4.00 that damage buffs multiply damage by. The
+    player enters it (GATH-15).
   - **formula**: the pair of pure functions `skillItemPower(effectiveSkill, params)` and
     `damage(totalIP, params)`, picked by id in the data file.
   - **provenance**: where a value came from: `in-game`, `datamined`, `community` or
@@ -44,14 +41,14 @@ site.
 ## Facts settled by the owner (2026-11-30)
 - Damage per hit is **constant** for a given total IP. There are no random rolls or crits,
   so hits to break is one number.
-- Today's buffs **raise skill level**, and skill raises Item Power. A **damage-multiplier**
-  buff is planned for the next patch, with unknown values. Both are modelled.
+- Today's buffs **raise skill level**, and skill raises Item Power. (2026-12-08) **Damage buffs**
+  multiply damage by a value from 1x to 4x, with 2 decimals. The value isn't fixed, so the
+  player types it in.
 - Oils **don't stack**.
 - A tool is **unusable** below its min skill. In the game, min skill is checked against the
   **base** skill: buffs don't count toward it. (2026-12-04) The optimizer only knows the
   effective skill, so it checks that instead (GATH-4).
-- (2026-12-04) Level and level buffs are **one number**, the effective skill, so stacking buffs
-  work. Only damage-multiplier buffs are listed in the data file.
+- (2026-12-04) Level and level buffs are **one number**, the effective skill, so stacking buffs work.
 - The normal skill cap is **40**, and buffs **push effective skill past it**. Skill above 40
   still adds Item Power.
 - One real buff is known: **+1 skill level**.
@@ -70,13 +67,11 @@ Given `data/gathering.json`,
 When it's loaded,
 Then it has:
 - `meta`: `updated` (ISO date), `gameVersion` (string), `maxSkill` (positive integer),
-  `ipCap` (positive integer) and `features.damageMultiplier` (boolean);
+  and `ipCap` (positive integer);
 - `formula`: `id` (string) and `params` (an object of numbers);
 - `tools[]`: `id`, `name`, `iconPath`, `profession`, `tier`, `quality`
   (`common` | `uncommon` | `rare`), `itemPower`, `hardness` and `minSkill`;
 - `oils[]`: `id`, `name`, `iconPath`, `tier` and `itemPower`;
-- `buffs[]`: `id`, `name`, `slot` (string), `professions` (a non-empty subset of
-  `mining` and `woodcutting`) and `damageMultiplierPct`;
 - `nodes[]`: `id`, `name`, `profession`, `hardness` and `hp` (> 0).
 
 Numbers are finite and ≥ 0. Tool and oil `itemPower` are whole numbers, because the ladder
@@ -86,12 +81,12 @@ naming the entry and the field.
 ### GDAT-2: Ids are unique, and tool and oil ids exist in the item dataset
 Given the data file and `data/dataset.json`,
 When the consistency test runs,
-Then every tool, oil, node and buff id is unique within its list. Every tool id is an item in the
+Then every tool, oil and node id is unique within its list. Every tool id is an item in the
 dataset whose category is `tools/mining` or `tools/woodcutting`, matching its profession.
 Every oil id is a dataset item in `materials/enchanting`.
 
 ### GDAT-3: Every value carries its provenance
-Given any tool, oil, node or buff entry, and the formula,
+Given any tool, oil or node entry, and the formula,
 When it's validated,
 Then it has a `source` that is one of `in-game`, `datamined`, `community` or `placeholder`,
 and an optional `note`. A missing or unknown `source` fails validation.
@@ -116,26 +111,21 @@ Then it equals `tool.itemPower` + (`oil.itemPower`, or 0 with no oil) +
 `skillItemPower(s)`.
 
 ### GDAT-7: Hits to break is HP over damage, rounded up, after the multiplier
-Given a node with HP h, a total IP p and a damage multiplier m % (GDAT-9; 0 when the feature
-is off),
+Given a node with HP h, a total IP p and a damage multiplier m (GATH-15),
 When hits are computed,
-Then d = `damage(p)` × (1 + m / 100), and hits = ⌈h / d⌉ for d > 0. When d ≤ 0, the node is
+Then d = `damage(p)` × m, and hits = ⌈h / d⌉ for d > 0. When d ≤ 0, the node is
 "can't break" rather than a number or Infinity.
 
 ### GDAT-8: The first release ships the listed values, with placeholders marked
-Given no verified skill formula or buff values yet,
+Given no verified skill formula yet,
 When the file is built,
-Then it holds the values in "Placeholder values" below. The formula params, every buff, and
-every tool value not backed by a source are `source: "placeholder"`. Every node is
-`source: "community"`, and `meta.features.damageMultiplier` is `false`.
+Then it holds the values in "Placeholder values" below. The formula params and every tool
+value not backed by a source are `source: "placeholder"`. Every node is
+`source: "community"`.
 
-### GDAT-9: Selected buffs add up into the damage multiplier
-Given a profession and a selection of buffs with at most one per slot,
-When the damage multiplier is computed,
-Then it's the sum of `damageMultiplierPct` over the selected buffs whose `professions` include
-this profession, or 0 when `meta.features.damageMultiplier` is `false`.
-
-A selection with two buffs in one slot is rejected. The UI never produces one (GATH-16).
+### ~~GDAT-9~~: Selected buffs add up into the damage multiplier (withdrawn)
+Withdrawn 2026-12-08 by the owner: the multiplier is entered as one number (GATH-15), and the
+data file no longer lists buffs.
 
 ## Non-functional requirements
 
@@ -154,8 +144,7 @@ for comparison).
 > source ([research](../../research/gathering-mechanics.md)) but are still unverified. Every
 > other number is a guess, and is stored with `source: "placeholder"`.
 
-**meta:** `maxSkill` 40 (the normal cap, from the owner), `ipCap` 2000,
-`features.damageMultiplier` false.
+**meta:** `maxSkill` 40 (the normal cap, from the owner), `ipCap` 2000.
 
 **Formula `linear-floor`** (since 2026-12-02; the damage part is fitted to in-game
 observations, and the skill part is still a placeholder, so the formula's `source` stays
@@ -190,14 +179,8 @@ chopping axes (`wieldable_tool_woodcutting_axe_t<n>_<q>`), with names from the d
 | 4 | uncommon | Tempered Steel … | 500 | 4 | 30 |
 | 4 | rare | Honed Steel … | 600 *community* | 4 | 30 |
 
-**Buffs:** the multiplier buff is entirely a placeholder.
-
-| Buff id | Name | Slot | Professions | Damage multiplier |
-|---|---|---|---|---|
-| `buff_planned_multiplier` | Placeholder Damage Buff (next patch) | multiplier | mining, woodcutting | 10 % |
-
-The multiplier buff only shows once `meta.features.damageMultiplier` is on (GATH-15).
-Level buffs are part of the effective level (GATH-10).
+Level buffs are part of the effective level (GATH-10), and damage buffs are the damage
+multiplier (GATH-15). The data file lists no buffs.
 
 **Oils** (Item Power from gaming.tools, *community*): Sanctified Oil +50, II +75, III +100,
 IV +125 (`item_enchanting_consumable_tier_1…4`).
@@ -256,9 +239,8 @@ IP 685, damage 25 and **7 hits**.
 - **Node values:** the source files are from 2026-08-20, so a later patch may have changed
   some HPs. Corrections are made by hand. (Settled 2026-12-02: the owner confirmed the list.)
 - **Damage outside IP 350 – 650:** the fit is only checked inside the observed range.
-- **The multiplier's form:** GDAT-7 assumes a percentage applied after `damage()`, and
-  GDAT-9 adds several multiplier buffs together. If the patch multiplies them, or applies
-  them before a damage cap, GDAT-7 and GDAT-9 change.
+- **The multiplier's form:** GDAT-7 applies it after `damage()`, which rounds down. If the
+  game multiplies before rounding, GDAT-7 changes.
 - **The real buffs:** is there a hard ceiling on buffed skill? The field stops at 80 (GATH-10).
 - **Node icons:** nodes aren't items in the dataset, so they have no icons. Text-only for
   now.
@@ -291,3 +273,6 @@ IP 685, damage 25 and **7 hits**.
 - 2026-12-04 — at the owner's request, effective skill is one entered number. Buffs lose
   `skillBonus` and only carry the multiplier (GDAT-1, -9), and the +1 buff is gone (GDAT-8).
   Approved by the owner on 2026-12-04.
+- 2026-12-08 — at the owner's request, the damage multiplier is a number the player enters, from
+  1.00 to 4.00 (GDAT-7). The data file loses `buffs` and `features.damageMultiplier` (GDAT-1, -2,
+  -3, -8), and GDAT-9 is withdrawn. Approved by the owner on 2026-12-08.

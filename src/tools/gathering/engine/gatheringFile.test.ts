@@ -44,7 +44,7 @@ describe("GDAT-5 monotone formula", () => {
 
 describe("GDAT-8 placeholder values", () => {
   it("GDAT-8: meta and the linear-floor formula match the spec", () => {
-    expect(data.meta).toMatchObject({ maxSkill: 40, ipCap: 2000, features: { damageMultiplier: false } });
+    expect(data.meta).toMatchObject({ maxSkill: 40, ipCap: 2000 });
     expect(data.formula).toMatchObject({
       id: "linear-floor",
       params: { baseDamage: 2.9, ipPerDamage: 30, ipPerSkill: 2.5 },
@@ -115,11 +115,9 @@ describe("GDAT-8 placeholder values", () => {
     for (const n of data.nodes) expect(n.source, n.id).toBe("community");
   });
 
-  it("GDAT-8: buffs are the spec's placeholders, all marked placeholder", () => {
-    expect(data.buffs.map((b) => [b.id, b.name, b.damageMultiplierPct])).toEqual([
-      ["buff_planned_multiplier", "Placeholder Damage Buff (next patch)", 10],
-    ]);
-    for (const e of data.buffs) expect(e.source, e.id).toBe("placeholder");
+  it("GDAT-8: the file lists no buffs and no feature flags", () => {
+    expect(Object.keys(raw)).not.toContain("buffs");
+    expect(Object.keys(raw.meta)).not.toContain("features");
   });
 
   it("GDAT-8: a tool is marked community only when every value in it has a source", () => {

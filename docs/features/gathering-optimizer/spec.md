@@ -1,5 +1,5 @@
 # Gathering Optimizer: node ladder
-Key: GATH · Status: Implemented · Owner: — · Updated: 2026-12-04
+Key: GATH · Status: Implemented · Owner: — · Updated: 2026-12-08
 
 ## Story
 As a player, I want to pick a node and see the fewest hits I can break it in and the
@@ -16,7 +16,7 @@ Item Power.
   [0018](../../adr/0018-keep-gathering-optimizer-inputs-in-the-browser-only.md)
 - Related: [gathering epic](../../epics/gathering/epic.md) #2. Depends on gathering-data
   (GDAT). Code (planned): `src/tools/gathering/{Gathering.tsx,engine/ladder.ts,lib/prefs.ts}`.
-- Terms (and those in GDAT: buff, slot, effective skill, skill IP, total IP, damage multiplier):
+- Terms (and those in GDAT: effective skill, skill IP, total IP, damage multiplier):
   - **combo**: one tool with no oil or with exactly one oil (oils don't stack). Its IP is the
     total IP (GDAT-6) at the player's effective skill.
   - **usable**: a combo whose tool matches the node's profession, has hardness ≥ the node's
@@ -38,6 +38,8 @@ Item Power.
 - 2026-12-04: one **Effective level** field (level + all level buffs) replaces the skill field,
   the skill buff pickers and the custom +N, so any buff works, stacked or not. The base level is
   no longer known, so min skill is checked against the effective level.
+- 2026-12-08: damage buffs are shown. Their value varies from 1x to 4x with 2 decimals, so it's
+  a typed **Damage multiplier** field, not a list.
 
 Shown with an example node of HP 200 and hardness 2 (not a real node), skill 24, no buffs.
 
@@ -45,6 +47,7 @@ Shown with an example node of HP 200 and hardness 2 (not a real node), skill 24,
 ┌ Mining | Woodcutting ┐
 Node  [Example ▾]           HP 200 · Hardness 2
 Effective level [ 24 ]  your level + buffs
+Damage multiplier [ 1.00 ]
 [ ] Only what I own  (tools ☐☐☐ … oils ☐☐☐☐)
 
 Hits │ Needs IP │ Lowest-IP combo                          │ IP
@@ -82,7 +85,7 @@ Then it lists only that profession's nodes, sorted by hardness and then by name.
 node's header shows its name, HP and hardness.
 
 ### GATH-3: Threshold IP is found by search over the formula
-Given a node, and the damage multiplier from the selected buffs (GDAT-9),
+Given a node, and the damage multiplier (GATH-15),
 When the threshold IP for n hits is computed,
 Then it's the smallest whole total IP in [0, cap] with hits ≤ n (GDAT-7), where the cap is
 the higher of `meta.ipCap` and the strongest usable combo's IP. It needs no more than
@@ -159,10 +162,10 @@ checklist is hidden and ignored.
 ### GATH-13: Inputs are remembered in this browser
 Given inputs changed in an earlier visit,
 When `/gathering` opens in the same browser,
-Then the profession, and for each profession its node, effective level and selected
-multiplier buffs, plus the owned toggle and the ticked items, are restored. Unknown ids are dropped,
+Then the profession, and for each profession its node, effective level and damage
+multiplier, plus the owned toggle and the ticked items, are restored. Unknown ids are dropped,
 and unreadable or missing storage falls back to the defaults: Mining, the first node,
-level 0, no buffs, toggle off. Inputs saved by v1.6.0 are carried over: the effective level is
+level 0, multiplier 1.00, toggle off. Inputs saved by v1.6.0 are carried over: the effective level is
 the saved skill plus the saved custom bonus, plus 1 when the "+1 skill buffs" buff was picked.
 
 ### GATH-14: The ladder updates as inputs change, with no network request
@@ -170,22 +173,20 @@ Given the page is open,
 When any input changes,
 Then the ladder updates in the same render, and no request is made to the server.
 
-### GATH-15: Multiplier buffs appear only when the feature is on
-Given `meta.features.damageMultiplier` is `false`,
-When the page is shown,
-Then no buff picker appears, and the multiplier counts as 0 whatever is stored (GDAT-9). When
-it's `true`, the buffs are offered and their multiplier applies (GDAT-7).
+### GATH-15: The damage multiplier is a typed number
+Given the "Damage multiplier" field, with no hint,
+When a value is typed,
+Then it's the damage multiplier (GDAT-7): a number from 1.00 to 4.00 with at most 2
+decimals. A comma works as the decimal point. Out-of-range values are clamped, extra
+decimals are rounded, and a blank or unreadable value counts as 1.00. The ladder follows each
+keystroke that reads as a number. Leaving the field shows the value used, with 2 decimals.
+It's kept per profession.
 
-### GATH-16: Multiplier buffs are picked by name, one per slot
-Given the current profession, and the feature is on (GATH-15),
-When the buff pickers are shown,
-Then there is one picker per slot that has a buff for this profession, each offering "none"
-and those buffs by name with their effect ("+10 % damage"). Choosing a buff replaces the
-slot's previous choice. Level buffs aren't listed; they're part of the effective level
-(GATH-10).
+### ~~GATH-16~~: Multiplier buffs are picked by name, one per slot (withdrawn)
+Withdrawn 2026-12-08 by the owner; the multiplier is typed in instead (GATH-15).
 
 ### GATH-17: Values are shown without provenance labels
-Given a formula, node or buff of any `source` (GDAT-3),
+Given a formula, tool, oil or node of any `source` (GDAT-3),
 When the page is shown,
 Then no banner or label says "placeholder" or "unverified", and the footer shows only the date
 the data was updated. The `source` stays in the data file.
@@ -206,6 +207,8 @@ The combo name wraps under the hit count when it has to.
 - **Base level and min skill:** a player whose level is under a tool's min skill, but whose
   effective level isn't, is shown a tool they can't use. This follows from having one field.
 - **The field's ceiling:** 80 (twice the normal cap) is a guess.
+- **Multiplier per profession:** the multiplier is kept per profession, in case a buff only
+  helps one.
 
 ## Changelog
 - 2026-11-29 — created (draft). UX decisions: node ladder, skill + buffs + owned inputs,
@@ -235,3 +238,6 @@ The combo name wraps under the hit count when it has to.
 - 2026-12-04 — at the owner's request, one Effective level field replaces the skill, skill buff
   and custom +N inputs (GATH-10, -13, -15, -16). Min skill is checked against it (GATH-4, -9).
   Approved by the owner on 2026-12-04.
+- 2026-12-08 — at the owner's request, damage buffs are shown as a typed Damage multiplier,
+  1.00 to 4.00 (GATH-3, -13, -15, -17). GATH-16 (buff pickers) is withdrawn. Approved by the
+  owner on 2026-12-08.
