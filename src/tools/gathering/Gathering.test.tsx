@@ -289,14 +289,15 @@ describe("GATH-15 damage multiplier", () => {
     expect(screen.queryByRole("combobox", { name: /buff/i })).toBeNull();
   });
 
-  it("GATH-15: the multiplier applies to damage as it's typed, with a comma or a point", () => {
+  it("GATH-15: the multiplier boosts the first hit only, as it's typed, with a comma or a point", () => {
     openOreAtSkill10();
     typeMultiplier("1.5");
-    // ×1.5 damage: Pick B (210) does 31.5 → 4 hits; + Oil Two (310) does 46.5 → 3 hits.
-    expect(ladderRows().map((r) => r[0])).toEqual(["4", "★ 3 Best", "2"]);
+    // n hits need 1.5d + (n − 1)d ≥ 120, so d ≥ 120 / (n + 0.5); the combos keep their hit
+    // counts (6, 5, 4), but every row needs less IP.
+    expect(ladderRows().map((r) => r.slice(0, 2))).toEqual([["6", "185"], ["5", "219"], ["★ 4 Best", "267"], ["3", "343"]]);
     typeMultiplier("2,5");
-    // ×2.5: Pick B (210) does 52.5 → 3 hits; + Oil One (260) does 65 → 2 hits.
-    expect(ladderRows().map((r) => r[0])).toEqual(["3", "★ 2 Best", "1"]);
+    // ×2.5: Pick B (d 21) does 52.5, then 4 more → 5; + Oil One (26) → 4; + Oil Two (31) → 3.
+    expect(ladderRows().map((r) => r[0])).toEqual(["5", "4", "★ 3 Best", "2"]);
     expect(multiplier().value).toBe("2,5"); // what was typed stays while typing
   });
 

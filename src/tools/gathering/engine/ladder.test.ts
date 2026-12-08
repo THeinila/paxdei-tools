@@ -44,7 +44,8 @@ describe("GATH-3 threshold IP", () => {
   });
 
   it("GATH-3: the damage multiplier lowers the threshold", () => {
-    expect(thresholdIp(data, 120, 1.5, 4)).toBe(200);
+    // First hit ×1.5: 1.5d + 3d ≥ 120, so d ≥ 26.67 and IP ≥ 266.7.
+    expect(thresholdIp(data, 120, 1.5, 4)).toBe(267);
   });
 
   it("GATH-3: there is no threshold when the cap can't reach n", () => {

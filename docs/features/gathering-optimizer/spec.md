@@ -1,5 +1,5 @@
 # Gathering Optimizer: node ladder
-Key: GATH · Status: Implemented · Owner: — · Updated: 2026-12-08
+Key: GATH · Status: Implemented · Owner: — · Updated: 2026-12-09
 
 ## Story
 As a player, I want to pick a node and see the fewest hits I can break it in and the
@@ -40,6 +40,8 @@ Item Power.
   no longer known, so min skill is checked against the effective level.
 - 2026-12-08: damage buffs are shown. Their value varies from 1x to 4x with 2 decimals, so it's
   a typed **Damage multiplier** field, not a list.
+- 2026-12-09: the damage buff has a cooldown, so the multiplier counts for the first hit on
+  each node only (GDAT-7).
 
 Shown with an example node of HP 200 and hardness 2 (not a real node), skill 24, no buffs.
 
@@ -176,8 +178,8 @@ Then the ladder updates in the same render, and no request is made to the server
 ### GATH-15: The damage multiplier is a typed number
 Given the "Damage multiplier" field, with no hint,
 When a value is typed,
-Then it's the damage multiplier (GDAT-7): a number from 1.00 to 4.00 with at most 2
-decimals. A comma works as the decimal point. Out-of-range values are clamped, extra
+Then it's the damage multiplier for the first hit on the node (GDAT-7): a number from 1.00
+to 4.00 with at most 2 decimals. A comma works as the decimal point. Out-of-range values are clamped, extra
 decimals are rounded, and a blank or unreadable value counts as 1.00. The ladder follows each
 keystroke that reads as a number. Leaving the field shows the value used, with 2 decimals.
 It's kept per profession.
@@ -241,3 +243,5 @@ The combo name wraps under the hit count when it has to.
 - 2026-12-08 — at the owner's request, damage buffs are shown as a typed Damage multiplier,
   1.00 to 4.00 (GATH-3, -13, -15, -17). GATH-16 (buff pickers) is withdrawn. Approved by the
   owner on 2026-12-08.
+- 2026-12-09 — at the owner's request, the multiplier counts for the first hit only (GATH-15,
+  GDAT-7). Approved by the owner on 2026-12-09.

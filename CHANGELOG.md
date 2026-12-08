@@ -14,6 +14,8 @@ See [RELEASING.md](RELEASING.md) for how versions are bumped.
 - **GATH-3, 13, 15, 17; GDAT-1, 2, 3, 7, 8:** damage buffs are shown, as a typed **Damage
   multiplier** from 1.00 to 4.00. The buff pickers (GATH-16, GDAT-9) and the data file's buff list
   and feature flag are gone.
+- **GDAT-7, GATH-15:** the damage multiplier counts for the first hit on a node only, since the
+  buff has a cooldown.
 
 ## [1.6.0] — 2026-12-03
 

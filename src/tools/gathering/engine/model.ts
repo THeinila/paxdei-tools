@@ -18,10 +18,9 @@ export function totalItemPower(data: GatheringData, tool: Tool, oil: Oil | undef
   return tool.itemPower + (oil?.itemPower ?? 0) + skillItemPower(data, effectiveSkill);
 }
 
-/** GDAT-7: damage per hit, times the damage multiplier (1.00 to 4.00, GATH-15). */
-export function damagePerHit(data: GatheringData, totalIp: number, multiplier: number): number {
-  // In hundredths: 20 × 1.13 is 22.599999999999998, but 20 × 113 / 100 is exactly 22.6.
-  return (formulaOf(data).damage(totalIp, data.formula.params) * Math.round(multiplier * 100)) / 100;
+/** GDAT-7: damage per hit, from the formula alone. */
+export function damagePerHit(data: GatheringData, totalIp: number): number {
+  return formulaOf(data).damage(totalIp, data.formula.params);
 }
 
 /** How far past a whole number a quotient may land through floating-point error and
@@ -29,8 +28,12 @@ export function damagePerHit(data: GatheringData, totalIp: number, multiplier: n
  * fraction is never this close to an integer. */
 const ROUNDING_SLACK = 1e-9;
 
-/** GDAT-7: ⌈HP / damage⌉, or null when the damage can't break the node. */
-export function hitsToBreak(hp: number, damage: number): number | null {
+/** GDAT-7: the first hit does damage × multiplier (the buff has a cooldown), every later
+ * hit plain damage. Null when the damage can't break the node. */
+export function hitsToBreak(hp: number, damage: number, multiplier = 1): number | null {
   if (!(damage > 0)) return null;
-  return Math.max(1, Math.ceil(hp / damage - ROUNDING_SLACK));
+  // In hundredths: 20 × 1.13 is 22.599999999999998, but 20 × 113 / 100 is exactly 22.6.
+  const first = (damage * Math.round(multiplier * 100)) / 100;
+  if (first >= hp) return 1;
+  return 1 + Math.max(1, Math.ceil((hp - first) / damage - ROUNDING_SLACK));
 }
