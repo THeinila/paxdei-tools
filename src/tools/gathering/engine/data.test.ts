@@ -29,7 +29,9 @@ describe("GDAT-1 schema", () => {
     failsWith(broken((d) => delete d.oils[0].itemPower), /oils\[0\] \(oil_1\)\.itemPower/);
     failsWith(broken((d) => (d.formula.params.ipPerSkill = "1")), /formula\.params\.ipPerSkill/);
     failsWith(broken((d) => (d.nodes = {})), /nodes/);
-  });  it("GDAT-1: needs no buffs list or feature flags", () => {
+  });
+
+  it("GDAT-1: needs no buffs list or feature flags", () => {
     expect(() => validateGatheringData(broken((d) => {
       delete d.buffs;
       delete d.meta.features;
@@ -40,7 +42,8 @@ describe("GDAT-1 schema", () => {
     failsWith(broken((d) => (d.tools[0].itemPower = -1)), /tools\[0\] \(pick_a\)\.itemPower/);
     failsWith(broken((d) => (d.tools[0].minSkill = 1.5)), /tools\[0\] \(pick_a\)\.minSkill/);
     failsWith(broken((d) => (d.tools[0].itemPower = 12.5)), /tools\[0\] \(pick_a\)\.itemPower/);
-    failsWith(broken((d) => (d.oils[1].itemPower = 75.5)), /oils\[1\] \(oil_2\)\.itemPower/);    failsWith(broken((d) => (d.nodes[0].hp = 0)), /nodes\[0\] \(ore\)\.hp/);
+    failsWith(broken((d) => (d.oils[1].itemPower = 75.5)), /oils\[1\] \(oil_2\)\.itemPower/);
+    failsWith(broken((d) => (d.nodes[0].hp = 0)), /nodes\[0\] \(ore\)\.hp/);
     failsWith(broken((d) => (d.meta.ipCap = 0)), /meta\.ipCap/);
     failsWith(broken((d) => (d.formula.params.damagePerIp = null)), /formula\.params\.damagePerIp/);
   });

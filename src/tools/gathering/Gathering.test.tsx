@@ -211,7 +211,8 @@ describe("GATH-17 no provenance labels", () => {
     const d = fixtureData();
     const { container } = open({ ...d, meta: { ...d.meta, gameVersion: "placeholder version" } });
     for (const node of ["ore", "rock"]) { // placeholder, community
-      choose("Node", node);      typeMultiplier("2");
+      choose("Node", node);
+      typeMultiplier("2");
       expect(container.textContent).not.toMatch(/placeholder|unverified/i);
     }
     expect(screen.getByText(`Data updated ${d.meta.updated}`)).toBeTruthy();
@@ -246,7 +247,8 @@ describe("GATH-13 remembered inputs", () => {
   it("GATH-13: inputs survive leaving and reopening the page", () => {
     const first = open();
     choose("Node", "ore");
-    type("Effective level", "25");    typeMultiplier("1.75");
+    type("Effective level", "25");
+    typeMultiplier("1.75");
     fireEvent.click(screen.getByRole("checkbox", { name: "Only what I own" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "Pick C" }));
     fireEvent.click(screen.getByRole("button", { name: "Woodcutting" }));
@@ -256,7 +258,8 @@ describe("GATH-13 remembered inputs", () => {
     expect(screen.getByRole("button", { name: "Woodcutting" }).getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(screen.getByRole("button", { name: "Mining" }));
     expect(select("Node").value).toBe("ore");
-    expect(input("Effective level").value).toBe("25");    expect(multiplier().value).toBe("1.75");
+    expect(input("Effective level").value).toBe("25");
+    expect(multiplier().value).toBe("1.75");
     expect((screen.getByRole("checkbox", { name: "Pick C" }) as HTMLInputElement).checked).toBe(true);
     expect(localStorage.getItem(PREFS_KEY)).not.toBeNull();
   });
@@ -270,7 +273,8 @@ describe("GATH-14 live updates", () => {
     expect(ladderRows()[0]![0]).toBe("6");
     act(() => type("Effective level", "20"));
     expect(ladderRows().at(-2)![2]).toBe("Pick C + Oil Two"); // best at skill 20
-    fireEvent.click(screen.getByRole("button", { name: "Woodcutting" }));    type("Effective level", "5");
+    fireEvent.click(screen.getByRole("button", { name: "Woodcutting" }));
+    type("Effective level", "5");
     typeMultiplier("2");
     expect(fetchSpy).not.toHaveBeenCalled();
   });

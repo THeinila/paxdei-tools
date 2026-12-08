@@ -57,7 +57,8 @@ describe("GDAT-7 hits to break", () => {
   });
 
   it("GDAT-7: an exact division isn't rounded up by floating-point error", () => {
-    // Damage 20 × 1.13 is exactly 22.6, and 113 / 22.6 is exactly 5 hits.    expect(hitsToBreak(113, damagePerHit(data, 200, 1.13))).toBe(5);
+    // Damage 20 × 1.13 is exactly 22.6, and 113 / 22.6 is exactly 5 hits.
+    expect(hitsToBreak(113, damagePerHit(data, 200, 1.13))).toBe(5);
     expect(hitsToBreak(0.3, 0.1)).toBe(3); // 0.3 / 0.1 = 2.9999999999999996
     expect(hitsToBreak(0.7, 0.1)).toBe(7); // 0.7 / 0.1 = 6.999999999999999
   });
