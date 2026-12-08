@@ -1,18 +1,18 @@
-/** The Gathering Optimizer page (GATH): pick a node, enter skill and buffs, and read
- * the ladder of hit counts with the lowest-IP tool + oil for each. Everything is
- * computed in the browser from `data/gathering.json`; nothing is sent anywhere
+/** The Gathering Optimizer page (GATH): pick a node, enter an effective level and a damage
+ * multiplier, and read the ladder of hit counts with the lowest-IP tool + oil for each.
+ * Everything is computed in the browser from `data/gathering.json`; nothing is sent anywhere
  * (ADR 0018). */
 import { useEffect, useMemo, useState } from "react";
 import raw from "../../../data/gathering.json";
 import { tools as registry } from "../registry.tsx";
-import { buffSlotsFor, nodesFor } from "./engine/catalog.ts";
+import { nodesFor } from "./engine/catalog.ts";
 import { validateGatheringData } from "./engine/data.ts";
 import { buildLadder, type Combo, type Ladder } from "./engine/ladder.ts";
-import { buffEffects } from "./engine/model.ts";
-import type { Buff, GatheringData, Profession } from "./engine/types.ts";
+import type { GatheringData, Profession } from "./engine/types.ts";
 import {
   clampInt,
-  MAX_CUSTOM_BONUS,
+  clampMultiplier,
+  maxEffectiveLevel,
   readPrefs,
   writePrefs,
   type GatheringPrefs,
@@ -21,17 +21,8 @@ import {
 
 const PROFESSION_LABEL: Record<Profession, string> = { mining: "Mining", woodcutting: "Woodcutting" };
 
-const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 const comboName = (c: Combo) => c.tool.name + (c.oil ? ` + ${c.oil.name}` : "");
-
-/** GATH-16: "+5 skill", "+10 % damage". */
-function buffEffect(b: Buff): string {
-  const parts: string[] = [];
-  if (b.skillBonus > 0) parts.push(`+${b.skillBonus} skill`);
-  if ((b.damageMultiplierPct ?? 0) > 0) parts.push(`+${b.damageMultiplierPct} % damage`);
-  return parts.join(", ");
-}
 
 /** GATH-9: why nothing can break the node. */
 function noneMessage(l: Extract<Ladder, { kind: "none" }>, profession: Profession): string {
@@ -39,12 +30,35 @@ function noneMessage(l: Extract<Ladder, { kind: "none" }>, profession: Professio
     case "hardness":
       return `No tool is hard enough (needs hardness ${l.hardness})`;
     case "skill":
-      return `Needs ${profession} skill ${l.skill}`;
+      return `Needs ${profession} level ${l.skill}`;
     case "owned":
       return "None of your owned tools can break this. Turn off Only what I own to see what would.";
     case "damage":
       return "No usable tool does any damage to this.";
   }
+}
+
+/** GATH-15: typed, so what's being typed ("1.", "2,5") stays as it is until the field is
+ * left; every keystroke that reads as a number updates the ladder. */
+function MultiplierField({ value, onChange }: { value: number; onChange: (m: number) => void }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  return (
+    <label className="gath-field">
+      Damage multiplier
+      <input
+        type="text"
+        inputMode="decimal"
+        aria-label="Damage multiplier"
+        className="gath-multiplier"
+        value={draft ?? value.toFixed(2)}
+        onChange={(e) => {
+          setDraft(e.target.value);
+          onChange(clampMultiplier(e.target.value));
+        }}
+        onBlur={() => setDraft(null)}
+      />
+    </label>
+  );
 }
 
 function LadderView({ ladder, profession }: { ladder: Ladder; profession: Profession }) {
@@ -113,11 +127,6 @@ export function GatheringView({ data }: { data: GatheringData }) {
   const mine = prefs[profession];
   const nodes = nodesFor(data, profession);
   const node = nodes.find((n) => n.id === mine.nodeId) ?? nodes[0];
-  const slots = buffSlotsFor(data, profession);
-  const selected = slots
-    .map(({ slot, buffs }) => buffs.find((b) => b.id === mine.buffs[slot]))
-    .filter((b): b is Buff => b !== undefined);
-  const effects = buffEffects(data, profession, mine.skill, selected, mine.custom);
 
   const setMine = (patch: Partial<ProfessionPrefs>) =>
     setPrefs((p) => ({ ...p, [p.profession]: { ...p[p.profession], ...patch } }));
@@ -133,15 +142,14 @@ export function GatheringView({ data }: { data: GatheringData }) {
         ? buildLadder({
             data,
             node,
-            baseSkill: mine.skill,
-            effectiveSkill: effects.effectiveSkill,
-            multiplierPct: effects.multiplierPct,
+            effectiveSkill: mine.skill,
+            multiplier: mine.multiplier,
             owned: prefs.ownedOnly
               ? { tools: new Set(prefs.ownedTools), oils: new Set(prefs.ownedOils) }
               : null,
           })
         : null,
-    [data, node, mine.skill, effects.effectiveSkill, effects.multiplierPct, prefs.ownedOnly, prefs.ownedTools, prefs.ownedOils],
+    [data, node, mine.skill, mine.multiplier, prefs.ownedOnly, prefs.ownedTools, prefs.ownedOils],
   );
 
   return (
@@ -187,51 +195,22 @@ export function GatheringView({ data }: { data: GatheringData }) {
 
         <div className="gath-field-row">
           <label className="gath-field">
-            Skill
+            Effective level
             <input
               type="number"
-              aria-label="Skill"
+              aria-label="Effective level"
               min={0}
-              max={data.meta.maxSkill}
+              max={maxEffectiveLevel(data)}
               value={mine.skill}
-              onChange={(e) => setMine({ skill: clampInt(e.target.value, data.meta.maxSkill) })}
+              onChange={(e) => setMine({ skill: clampInt(e.target.value, maxEffectiveLevel(data)) })}
             />
           </label>
-          {slots.map(({ slot, buffs }) => {
-            const chosen = buffs.find((b) => b.id === mine.buffs[slot]);
-            return (
-              <label key={slot} className="gath-field">
-                {capitalize(slot)}
-                <select
-                  aria-label={`${capitalize(slot)} buff`}
-                  value={chosen?.id ?? ""}
-                  onChange={(e) => {
-                    const { [slot]: _dropped, ...rest } = mine.buffs;
-                    setMine({ buffs: e.target.value ? { ...rest, [slot]: e.target.value } : rest });
-                  }}
-                >
-                  <option value="">none</option>
-                  {buffs.map((b) => (
-                    <option key={b.id} value={b.id}>
-                      {b.name} ({buffEffect(b)})
-                    </option>
-                  ))}
-                </select>
-              </label>
-            );
-          })}
-          <label className="gath-field">
-            Custom
-            <input
-              type="number"
-              aria-label="Custom skill bonus"
-              min={0}
-              max={MAX_CUSTOM_BONUS}
-              value={mine.custom}
-              onChange={(e) => setMine({ custom: clampInt(e.target.value, MAX_CUSTOM_BONUS) })}
-            />
-          </label>
-          <span className="gath-effective">→ effective skill {effects.effectiveSkill}</span>
+          <span className="gath-level-hint">your level + buffs</span>
+          <MultiplierField
+            key={profession}
+            value={mine.multiplier}
+            onChange={(multiplier) => setMine({ multiplier })}
+          />
         </div>
 
         <label className="toolbar-check">

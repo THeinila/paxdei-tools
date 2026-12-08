@@ -11,11 +11,10 @@ export interface Owned {
 export interface LadderInput {
   data: GatheringData;
   node: GatherNode;
-  /** Gates min skill (GATH-4). Buffs don't count. */
-  baseSkill: number;
-  /** Base skill plus buffs (GDAT-9). Sets skill IP. */
+  /** Level plus level buffs (GATH-10). Sets skill IP and gates min skill (GATH-4). */
   effectiveSkill: number;
-  multiplierPct: number;
+  /** Damage multiplier, 1.00 to 4.00 (GATH-15). */
+  multiplier: number;
   /** "Only what I own" (GATH-12); null when the toggle is off. */
   owned: Owned | null;
 }
@@ -54,12 +53,12 @@ export type Ladder =
 export function thresholdIp(
   data: GatheringData,
   hp: number,
-  multiplierPct: number,
+  multiplier: number,
   n: number,
   cap: number = data.meta.ipCap,
 ): number | null {
   const reaches = (ip: number) => {
-    const hits = hitsToBreak(hp, damagePerHit(data, ip, multiplierPct));
+    const hits = hitsToBreak(hp, damagePerHit(data, ip, multiplier));
     return hits !== null && hits <= n;
   };
   let hi = cap;
@@ -89,22 +88,22 @@ function compareCombos(a: Combo, b: Combo): number {
 
 /** GATH-9: why nothing can break the node, checking the causes in order. */
 function whyNone(input: LadderInput, ownedBlocked: boolean): Ladder {
-  const { data, node, baseSkill } = input;
+  const { data, node, effectiveSkill } = input;
   const hardEnough = data.tools.filter((t) => t.profession === node.profession && t.hardness >= node.hardness);
   if (hardEnough.length === 0) return { kind: "none", reason: "hardness", hardness: node.hardness };
-  if (hardEnough.every((t) => t.minSkill > baseSkill)) {
+  if (hardEnough.every((t) => t.minSkill > effectiveSkill)) {
     return { kind: "none", reason: "skill", skill: Math.min(...hardEnough.map((t) => t.minSkill)) };
   }
   return ownedBlocked ? { kind: "none", reason: "owned" } : { kind: "none", reason: "damage" };
 }
 
 export function buildLadder(input: LadderInput): Ladder {
-  const { data, node, baseSkill, effectiveSkill, multiplierPct, owned } = input;
+  const { data, node, effectiveSkill, multiplier, owned } = input;
   const skillIp = skillItemPower(data, effectiveSkill);
 
   // GATH-4: usable tools, each alone and with each single oil (oils don't stack).
   const canUse = (t: Tool) =>
-    t.profession === node.profession && t.hardness >= node.hardness && t.minSkill <= baseSkill;
+    t.profession === node.profession && t.hardness >= node.hardness && t.minSkill <= effectiveSkill;
   const usableTools = data.tools.filter(canUse);
   const tools = owned ? usableTools.filter((t) => owned.tools.has(t.id)) : usableTools;
   const oils = owned ? data.oils.filter((o) => owned.oils.has(o.id)) : data.oils;
@@ -113,7 +112,7 @@ export function buildLadder(input: LadderInput): Ladder {
   for (const tool of tools) {
     for (const oil of [undefined, ...oils]) {
       const ip = totalItemPower(data, tool, oil, effectiveSkill);
-      const hits = hitsToBreak(node.hp, damagePerHit(data, ip, multiplierPct));
+      const hits = hitsToBreak(node.hp, damagePerHit(data, ip, multiplier));
       if (hits === null) continue;
       combos.push({ tool, oil, ip, hits, parts: { tool: tool.itemPower, oil: oil?.itemPower ?? 0, skill: skillIp } });
     }
@@ -130,12 +129,12 @@ export function buildLadder(input: LadderInput): Ladder {
   const rows: LadderRow[] = counts.map((hits) => {
     const combo = combos.find((c) => c.hits <= hits)!; // sorted, so the lowest-IP one
     // The combo reaches `hits` at an IP ≤ cap, so a threshold exists.
-    const needsIp = thresholdIp(data, node.hp, multiplierPct, hits, cap)!;
+    const needsIp = thresholdIp(data, node.hp, multiplier, hits, cap)!;
     return { hits, needsIp, combo, surplus: combo.ip - needsIp };
   });
 
   const best = counts.at(-1)!;
   const next =
-    best > 1 ? { hits: best - 1, needsIp: thresholdIp(data, node.hp, multiplierPct, best - 1, cap), cap } : null;
+    best > 1 ? { hits: best - 1, needsIp: thresholdIp(data, node.hp, multiplier, best - 1, cap), cap } : null;
   return { kind: "rows", rows, next };
 }

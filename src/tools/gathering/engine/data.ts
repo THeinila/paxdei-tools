@@ -25,9 +25,6 @@ function str(o: Obj, k: string, path: string): void {
   if (typeof o[k] !== "string" || o[k] === "") fail(`${path}.${k}`, "a non-empty string");
 }
 
-function bool(o: Obj, k: string, path: string): void {
-  if (typeof o[k] !== "boolean") fail(`${path}.${k}`, "true or false");
-}
 
 /** A finite number ≥ 0 (or > 0 with `positive`), whole with `int`. */
 function num(o: Obj, k: string, path: string, opts: { int?: boolean; positive?: boolean } = {}): void {
@@ -72,8 +69,6 @@ export function validateGatheringData(input: unknown): GatheringData {
   str(meta, "gameVersion", "meta");
   num(meta, "maxSkill", "meta", { int: true, positive: true });
   num(meta, "ipCap", "meta", { int: true, positive: true });
-  bool(obj(meta.features, "meta.features"), "damageMultiplier", "meta.features");
-
   const formula = obj(raw.formula, "formula");
   str(formula, "id", "formula");
   const params = obj(formula.params, "formula.params");
@@ -108,16 +103,6 @@ export function validateGatheringData(input: unknown): GatheringData {
     oneOf(n, "profession", path, PROFESSIONS);
     num(n, "hardness", path, { int: true });
     num(n, "hp", path, { positive: true });
-  });
-  list(raw, "buffs", (b, path) => {
-    str(b, "name", path);
-    str(b, "slot", path);
-    const profs = b.professions;
-    if (!Array.isArray(profs) || profs.length === 0 || !profs.every((p) => PROFESSIONS.includes(p as never))) {
-      fail(`${path}.professions`, "a non-empty list of mining and woodcutting");
-    }
-    num(b, "skillBonus", path, { int: true });
-    if (b.damageMultiplierPct !== undefined) num(b, "damageMultiplierPct", path);
   });
 
   return input as GatheringData;
