@@ -67,7 +67,8 @@ describe("GATH-13 remembered inputs", () => {
       ownedTools: ["pick_b", "pick_gone"],
       ownedOils: ["oil_gone"],
     });
-    expect(p.mining.nodeId).toBe("rock"); // back to the first node    expect(p.ownedTools).toEqual(["pick_b"]);
+    expect(p.mining.nodeId).toBe("rock"); // back to the first node
+    expect(p.ownedTools).toEqual(["pick_b"]);
     expect(p.ownedOils).toEqual([]);
   });
 
@@ -76,7 +77,8 @@ describe("GATH-13 remembered inputs", () => {
       ...changed,
       woodcutting: { ...changed.woodcutting, nodeId: "ore" },
     });
-    expect(p.woodcutting.nodeId).toBe("tree");  });
+    expect(p.woodcutting.nodeId).toBe("tree");
+  });
 
   it("GATH-13: corrupt, wrongly shaped or unreadable storage falls back to the defaults", () => {
     localStorage.setItem(PREFS_KEY, "{not json");

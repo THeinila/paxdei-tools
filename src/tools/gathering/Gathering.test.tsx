@@ -211,7 +211,8 @@ describe("GATH-17 no provenance labels", () => {
     const d = fixtureData();
     const { container } = open({ ...d, meta: { ...d.meta, gameVersion: "placeholder version" } });
     for (const node of ["ore", "rock"]) { // placeholder, community
-      choose("Node", node);      typeMultiplier("2");
+      choose("Node", node);
+      typeMultiplier("2");
       expect(container.textContent).not.toMatch(/placeholder|unverified/i);
     }
     expect(screen.getByText(`Data updated ${d.meta.updated}`)).toBeTruthy();
@@ -246,7 +247,8 @@ describe("GATH-13 remembered inputs", () => {
   it("GATH-13: inputs survive leaving and reopening the page", () => {
     const first = open();
     choose("Node", "ore");
-    type("Effective level", "25");    typeMultiplier("1.75");
+    type("Effective level", "25");
+    typeMultiplier("1.75");
     fireEvent.click(screen.getByRole("checkbox", { name: "Only what I own" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "Pick C" }));
     fireEvent.click(screen.getByRole("button", { name: "Woodcutting" }));
@@ -256,7 +258,8 @@ describe("GATH-13 remembered inputs", () => {
     expect(screen.getByRole("button", { name: "Woodcutting" }).getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(screen.getByRole("button", { name: "Mining" }));
     expect(select("Node").value).toBe("ore");
-    expect(input("Effective level").value).toBe("25");    expect(multiplier().value).toBe("1.75");
+    expect(input("Effective level").value).toBe("25");
+    expect(multiplier().value).toBe("1.75");
     expect((screen.getByRole("checkbox", { name: "Pick C" }) as HTMLInputElement).checked).toBe(true);
     expect(localStorage.getItem(PREFS_KEY)).not.toBeNull();
   });
@@ -270,7 +273,8 @@ describe("GATH-14 live updates", () => {
     expect(ladderRows()[0]![0]).toBe("6");
     act(() => type("Effective level", "20"));
     expect(ladderRows().at(-2)![2]).toBe("Pick C + Oil Two"); // best at skill 20
-    fireEvent.click(screen.getByRole("button", { name: "Woodcutting" }));    type("Effective level", "5");
+    fireEvent.click(screen.getByRole("button", { name: "Woodcutting" }));
+    type("Effective level", "5");
     typeMultiplier("2");
     expect(fetchSpy).not.toHaveBeenCalled();
   });
@@ -285,14 +289,15 @@ describe("GATH-15 damage multiplier", () => {
     expect(screen.queryByRole("combobox", { name: /buff/i })).toBeNull();
   });
 
-  it("GATH-15: the multiplier applies to damage as it's typed, with a comma or a point", () => {
+  it("GATH-15: the multiplier boosts the first hit only, as it's typed, with a comma or a point", () => {
     openOreAtSkill10();
     typeMultiplier("1.5");
-    // ×1.5 damage: Pick B (210) does 31.5 → 4 hits; + Oil Two (310) does 46.5 → 3 hits.
-    expect(ladderRows().map((r) => r[0])).toEqual(["4", "★ 3 Best", "2"]);
+    // n hits need 1.5d + (n − 1)d ≥ 120, so d ≥ 120 / (n + 0.5); the combos keep their hit
+    // counts (6, 5, 4), but every row needs less IP.
+    expect(ladderRows().map((r) => r.slice(0, 2))).toEqual([["6", "185"], ["5", "219"], ["★ 4 Best", "267"], ["3", "343"]]);
     typeMultiplier("2,5");
-    // ×2.5: Pick B (210) does 52.5 → 3 hits; + Oil One (260) does 65 → 2 hits.
-    expect(ladderRows().map((r) => r[0])).toEqual(["3", "★ 2 Best", "1"]);
+    // ×2.5: Pick B (d 21) does 52.5, then 4 more → 5; + Oil One (26) → 4; + Oil Two (31) → 3.
+    expect(ladderRows().map((r) => r[0])).toEqual(["5", "4", "★ 3 Best", "2"]);
     expect(multiplier().value).toBe("2,5"); // what was typed stays while typing
   });
 

@@ -13,7 +13,7 @@ export interface LadderInput {
   node: GatherNode;
   /** Level plus level buffs (GATH-10). Sets skill IP and gates min skill (GATH-4). */
   effectiveSkill: number;
-  /** Damage multiplier, 1.00 to 4.00 (GATH-15). */
+  /** Damage multiplier for the first hit, 1.00 to 4.00 (GATH-15, GDAT-7). */
   multiplier: number;
   /** "Only what I own" (GATH-12); null when the toggle is off. */
   owned: Owned | null;
@@ -58,7 +58,7 @@ export function thresholdIp(
   cap: number = data.meta.ipCap,
 ): number | null {
   const reaches = (ip: number) => {
-    const hits = hitsToBreak(hp, damagePerHit(data, ip, multiplier));
+    const hits = hitsToBreak(hp, damagePerHit(data, ip), multiplier);
     return hits !== null && hits <= n;
   };
   let hi = cap;
@@ -112,7 +112,7 @@ export function buildLadder(input: LadderInput): Ladder {
   for (const tool of tools) {
     for (const oil of [undefined, ...oils]) {
       const ip = totalItemPower(data, tool, oil, effectiveSkill);
-      const hits = hitsToBreak(node.hp, damagePerHit(data, ip, multiplier));
+      const hits = hitsToBreak(node.hp, damagePerHit(data, ip), multiplier);
       if (hits === null) continue;
       combos.push({ tool, oil, ip, hits, parts: { tool: tool.itemPower, oil: oil?.itemPower ?? 0, skill: skillIp } });
     }

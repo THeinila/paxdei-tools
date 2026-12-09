@@ -17,7 +17,7 @@ describe("GDAT-4 formula dispatch", () => {
     expect(linear.damage(2000, p)).toBe(42); // capped
     // The fixture's params (ipPerSkill 1, damage = IP/10) flow through the model.
     expect(skillItemPower(data, 24)).toBe(24);
-    expect(damagePerHit(data, 300, 1)).toBeCloseTo(30);
+    expect(damagePerHit(data, 300)).toBeCloseTo(30);
   });
 });
 
@@ -57,15 +57,22 @@ describe("GDAT-7 hits to break", () => {
   });
 
   it("GDAT-7: an exact division isn't rounded up by floating-point error", () => {
-    // Damage 20 × 1.13 is exactly 22.6, and 113 / 22.6 is exactly 5 hits.    expect(hitsToBreak(113, damagePerHit(data, 200, 1.13))).toBe(5);
+    // A first hit of 20 × 1.13 = 22.6 leaves exactly 20: one more hit, not two.
+    expect(hitsToBreak(42.6, 20, 1.13)).toBe(2);
     expect(hitsToBreak(0.3, 0.1)).toBe(3); // 0.3 / 0.1 = 2.9999999999999996
     expect(hitsToBreak(0.7, 0.1)).toBe(7); // 0.7 / 0.1 = 6.999999999999999
   });
 
-  it("GDAT-7: the damage multiplier applies after the formula", () => {
-    expect(damagePerHit(data, 200, 1.5)).toBe(30);
-    expect(damagePerHit(data, 200, 1)).toBe(20);
-    expect(damagePerHit(data, 200, 4)).toBe(80);
-    expect(damagePerHit(data, 200, 1.07)).toBe(21.4);
+  it("GDAT-7: the multiplier applies to the first hit only", () => {
+    expect(hitsToBreak(120, 20, 1)).toBe(6); // 20 per hit
+    expect(hitsToBreak(120, 20, 1.5)).toBe(6); // 30, then 90 left: 5 more
+    expect(hitsToBreak(120, 20, 4)).toBe(3); // 80, then 40 left: 2 more
+    expect(hitsToBreak(100, 20, 4)).toBe(2); // 80, then 20 left: 1 more
+    expect(hitsToBreak(30, 20, 1.5)).toBe(1); // the first hit breaks it
+    expect(hitsToBreak(120, 0, 4)).toBeNull();
+  });
+
+  it("GDAT-7: damage per hit comes from the formula alone", () => {
+    expect(damagePerHit(data, 200)).toBe(20);
   });
 });

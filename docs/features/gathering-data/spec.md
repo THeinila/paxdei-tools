@@ -1,5 +1,5 @@
 # Gathering data and damage formula
-Key: GDAT · Status: Implemented · Owner: — · Updated: 2026-12-08
+Key: GDAT · Status: Implemented · Owner: — · Updated: 2026-12-09
 
 ## Story
 As a maintainer, I want the tool, oil and node values and the damage formula kept in one
@@ -25,8 +25,8 @@ changes.
     one number (GATH-10).
   - **skill IP**: the Item Power that effective skill adds, from the formula.
   - **total IP**: tool Item Power + oil Item Power + skill IP.
-  - **damage multiplier**: a number from 1.00 to 4.00 that damage buffs multiply damage by. The
-    player enters it (GATH-15).
+  - **damage multiplier**: a number from 1.00 to 4.00 that a damage buff multiplies damage by.
+    It applies to the **first hit** on a node only. The player enters it (GATH-15).
   - **formula**: the pair of pure functions `skillItemPower(effectiveSkill, params)` and
     `damage(totalIP, params)`, picked by id in the data file.
   - **provenance**: where a value came from: `in-game`, `datamined`, `community` or
@@ -43,7 +43,8 @@ site.
   so hits to break is one number.
 - Today's buffs **raise skill level**, and skill raises Item Power. (2026-12-08) **Damage buffs**
   multiply damage by a value from 1x to 4x, with 2 decimals. The value isn't fixed, so the
-  player types it in.
+  player types it in. (2026-12-09) The buff has a cooldown and affects one hit, so the
+  optimizer applies it to the first hit on each node only.
 - Oils **don't stack**.
 - A tool is **unusable** below its min skill. In the game, min skill is checked against the
   **base** skill: buffs don't count toward it. (2026-12-04) The optimizer only knows the
@@ -110,11 +111,12 @@ When total IP is computed,
 Then it equals `tool.itemPower` + (`oil.itemPower`, or 0 with no oil) +
 `skillItemPower(s)`.
 
-### GDAT-7: Hits to break is HP over damage, rounded up, after the multiplier
+### GDAT-7: Hits to break counts the multiplier on the first hit only
 Given a node with HP h, a total IP p and a damage multiplier m (GATH-15),
 When hits are computed,
-Then d = `damage(p)` × m, and hits = ⌈h / d⌉ for d > 0. When d ≤ 0, the node is
-"can't break" rather than a number or Infinity.
+Then with d = `damage(p)`, the first hit does d × m and every later hit does d. So
+hits = 1 when d × m ≥ h, and otherwise 1 + ⌈(h − d × m) / d⌉. With m = 1 this is ⌈h / d⌉.
+When d ≤ 0, the node is "can't break" rather than a number or Infinity.
 
 ### GDAT-8: The first release ships the listed values, with placeholders marked
 Given no verified skill formula yet,
@@ -241,6 +243,8 @@ IP 685, damage 25 and **7 hits**.
 - **Damage outside IP 350 – 650:** the fit is only checked inside the observed range.
 - **The multiplier's form:** GDAT-7 applies it after `damage()`, which rounds down. If the
   game multiplies before rounding, GDAT-7 changes.
+- **The buff's cooldown:** GDAT-7 assumes it's ready for the first hit on every node. If the
+  cooldown is longer than a node takes, the ladder is optimistic.
 - **The real buffs:** is there a hard ceiling on buffed skill? The field stops at 80 (GATH-10).
 - **Node icons:** nodes aren't items in the dataset, so they have no icons. Text-only for
   now.
@@ -276,3 +280,5 @@ IP 685, damage 25 and **7 hits**.
 - 2026-12-08 — at the owner's request, the damage multiplier is a number the player enters, from
   1.00 to 4.00 (GDAT-7). The data file loses `buffs` and `features.damageMultiplier` (GDAT-1, -2,
   -3, -8), and GDAT-9 is withdrawn. Approved by the owner on 2026-12-08.
+- 2026-12-09 — at the owner's request, the damage multiplier applies to the first hit on a
+  node only, since the buff has a cooldown (GDAT-7). Approved by the owner on 2026-12-09.
