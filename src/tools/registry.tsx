@@ -57,7 +57,7 @@ export const tools: Tool[] = [
       "Search items, build a crafting list, and get a flattened plan of every raw " +
       "material to gather and intermediate to craft — with owned stock subtracted. " +
       "Share a link to divide the work with your group.",
-    version: "1.5.2",
+    version: "1.6.0",
     element: <PlannerHome />,
     children: [{ path: ":listId", element: <PlannerRoute /> }],
   },
@@ -68,7 +68,7 @@ export const tools: Tool[] = [
     blurb:
       "Pick a mining or woodcutting node and see the fewest hits you can break it in, " +
       "and the lowest-Item-Power tool and oil that gets you there.",
-    version: "0.1.0",
+    version: "0.2.0",
     element: <Gathering />,
   },
 ];

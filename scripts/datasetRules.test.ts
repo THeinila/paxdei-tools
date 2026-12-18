@@ -149,6 +149,21 @@ describe("dataset rules", () => {
     expect(dataset.items.plank).toMatchObject({ name: "PLANK", maxStackSize: null, isRaw: false });
   });
 
+  it("DAT-15: worn gear in no recipe is left out and listed; gear a recipe makes or uses is kept", () => {
+    const { dataset, droppedGear } = build(
+      [recipe("r_crown", e("wearable_crown"), [[e("wearable_circlet"), 1], [e("gem"), 2]])],
+      {
+        wearable_old_tiara: { name: "Old Tiara" },
+        wearable_crown: { name: "Crown" },
+        wearable_circlet: { name: "Circlet" },
+        flower: { name: "Flower" },
+      },
+    );
+    expect(Object.keys(dataset.items)).toEqual(["flower", "gem", "wearable_circlet", "wearable_crown"]);
+    expect(dataset.meta.itemCount).toBe(4);
+    expect(droppedGear).toEqual(["wearable_old_tiara"]);
+  });
+
   it("DAT-8: items are sorted by ID, and meta counts variants and items", () => {
     const { dataset } = build(
       [

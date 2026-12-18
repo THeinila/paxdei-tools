@@ -32,11 +32,15 @@ const SOURCES = {
  * Fetch via the system `curl`. Node's built-in fetch (undici) is 403'd by the
  * gaming.tools CDN — it appears to fingerprint/block non-browser HTTP clients —
  * whereas curl with a browser User-Agent returns 200.
+ *
+ * The CDN caches files for up to 7 days, so right after a game patch the plain URL
+ * can still return the old recipes while the market catalogue is already new. A
+ * unique query string makes it fetch the current file from the origin.
  */
 async function fetchText(url: string): Promise<string> {
   const { stdout } = await execFileAsync(
     "curl",
-    ["-sSL", "--fail", "-A", UA, url],
+    ["-sSL", "--fail", "-A", UA, `${url}?v=${Date.now()}`],
     { maxBuffer: 64 * 1024 * 1024 },
   );
   return stdout;

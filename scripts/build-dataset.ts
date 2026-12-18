@@ -14,6 +14,8 @@
  *     they become gathered materials. Used for the medium/"normal" animal hides,
  *     whose only recipes combine small hides or split large hides — we treat the
  *     normal hide as the gathered unit instead of recursing into those.
+ *   - Worn gear (wearable_*) that no recipe makes or uses is left out: it can't be
+ *     gathered, so it would only show up as a false raw material.
  *
  * Prereq: run `npm run fetch:raw` first to populate scripts/.cache/.
  * Run: npm run build:dataset
@@ -28,7 +30,7 @@ const CACHE = resolve(__dirname, ".cache");
 const DATA = resolve(__dirname, "../data");
 
 const { recipes: raw, market } = loadRaw(CACHE);
-const { dataset, droppedRefinements, collapsed, forcedRaw } = buildDataset(raw, market);
+const { dataset, droppedRefinements, collapsed, forcedRaw, droppedGear } = buildDataset(raw, market);
 
 await mkdir(DATA, { recursive: true });
 await writeFile(resolve(DATA, "dataset.json"), JSON.stringify(dataset));
@@ -39,6 +41,8 @@ const raws = Object.values(dataset.items).filter((i) => i.isRaw).length;
 console.log(`raw (gathered) items: ${raws}`);
 console.log(`\nforced to raw (recipes dropped) (${forcedRaw.length}):`);
 for (const f of forcedRaw) console.log("  " + f);
+console.log(`\nuncraftable gear left out (${droppedGear.length}):`);
+for (const d of droppedGear) console.log("  " + d);
 console.log(`\ndropped refinement recipes (${droppedRefinements.length}):`);
 for (const d of droppedRefinements) console.log("  " + d);
 console.log(`\ncollapsed same-input variants (${collapsed.length}):`);

@@ -47,6 +47,10 @@ export const FORCE_RAW = new Set<string>([
   "item_raw_material_medium_animal_hide_rough",
 ]);
 
+/** Worn gear can't be gathered, so a market item with this prefix that no recipe
+ * makes or uses is left out instead of becoming a false raw material (DAT-15). */
+const WORN_GEAR = /^wearable_/;
+
 /** Read the cached upstream data from `cacheDir` (scripts/.cache). The market
  * file is optional; the recipes file is required. */
 export function loadRaw(cacheDir: string): { recipes: RawRecipe[]; market: Record<string, any> } {
@@ -122,8 +126,13 @@ export function buildDataset(
   }
 
   // Supplement the item catalog with market items not seen in the recipe graph.
+  const droppedGear: string[] = [];
   for (const [id, m] of Object.entries(market)) {
     if (items.has(id)) continue;
+    if (WORN_GEAR.test(id)) {
+      droppedGear.push(id);
+      continue;
+    }
     const name = typeof m?.name === "object" ? m.name.En ?? id : m?.name ?? id;
     items.set(id, {
       id,
@@ -216,5 +225,5 @@ export function buildDataset(
     },
   };
 
-  return { dataset, droppedRefinements, collapsed, forcedRaw };
+  return { dataset, droppedRefinements, collapsed, forcedRaw, droppedGear };
 }

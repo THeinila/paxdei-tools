@@ -7,7 +7,41 @@ See [RELEASING.md](RELEASING.md) for how versions are bumped.
 
 ## [Unreleased]
 
-### Gathering Optimizer
+## [1.7.0] — 2026-12-18
+
+### Toolkit
+- **Fixed: `fetch:raw` could return old recipes.** The CDN caches `recipes.d.json` for up to
+  7 days, so the plain URL still gave the 17 November file (1763 recipes) while the market
+  catalogue was already current. Built from that mix, the 350 new items would all have been
+  uncraftable. Each URL now gets a unique query string, which fetches the current file.
+- **DAT-15 (new), DAT-7:** worn gear that no recipe makes or uses is left out of the dataset.
+- No type or output-shape changes were needed. The two new upstream fields
+  (`entity.attributeStats[].value` and `.format`) are ignored.
+
+### Crafting Planner 1.6.0
+- Game data refreshed from upstream (2026-12-18, recipe file dated 2026-12-17): 2063 raw
+  recipes (was 1763), 2406 items (was 2100), 2016 recipe variants across 1990 output items
+  (was 1735 across 1723).
+- **New craftable content** (313 items): jewellery (bracers, rings, earrings, necklaces and
+  headwear) with its cut gems, settings, bands, clasps, foils and filigree; Pilgrim's arms,
+  hands, head and legs in cloth, leather and plate; Yule masks, crowns and decorations;
+  horseshoes; Salvage Tools; and props such as the Open Fire and Watering Trough.
+- **Salvage recipes**: 14 materials can now also be made from scraps (charcoal, coarse
+  cloths, rawhide, boiled leather and every metal ingot). They appear as alternative paths;
+  the default path of every existing item is unchanged.
+- 274 existing recipes changed, mostly armour and staves that now need jewellery components.
+  Silver Ingot went from 5 ore + 50 charcoal to 10 ore + 20 charcoal.
+- **45 old jewellery items are gone** (DAT-15). Upstream dropped their recipes but still lists
+  them in the market catalogue. Five shared a name with a new craftable item (e.g.
+  Oakwarden's Tiara). *Known cosmetic effect:* a saved list that targets one shows its raw ID
+  as a gather row.
+- The Construction Hammer left the catalogue. 28 items were renamed (Aurum Ingot → Gold
+  Ingot, Handspear → Spear, the guild signs). IDs are unchanged, so saved lists still work.
+- Checked: no dangling ingredient IDs or recipe cycles; every recipe variant, and a
+  stale-list simulation over every previous item, plans with 0 crashes and 0 warnings; all
+  2169 referenced icons are on disk.
+
+### Gathering Optimizer 0.2.0
 - **GATH-4, 9, 10, 13, 15, 16; GDAT-1, 8, 9:** one **Effective level** field (level + all level
   buffs) replaces the skill field, the skill buff picker and the custom +N. Saved inputs carry
   over. A tool's min skill is now checked against the effective level.

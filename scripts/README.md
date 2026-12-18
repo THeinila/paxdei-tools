@@ -17,7 +17,8 @@ npm run data      # fetch:raw → build:dataset → fetch:icons
   (`recipes.d.json`) and the market item catalog, and rehydrates them to plain
   JSON. It shells out to the system `curl` with a browser User-Agent because
   Node's built-in fetch is 403'd by the CDN (it fingerprints non-browser
-  clients).
+  clients). Each URL gets a unique query string, because the CDN otherwise serves
+  copies up to 7 days old.
 - **Stage 2** normalizes the raw recipes into `data/dataset.json` (rules below)
   and prints a summary of everything it dropped or collapsed.
 - **Stage 3** downloads every icon referenced by the dataset. It is
@@ -62,7 +63,9 @@ Applied per output item, in this order:
   Sapwood vs Heartwood).
 
 Market catalog items that never appear in the recipe graph are added as raw
-materials so the item search covers the full catalog.
+materials so the item search covers the full catalog. The exception is worn gear
+(`wearable_*`): it can't be gathered, so when no recipe makes or uses it, it is left out.
+It comes back by itself if upstream gives it a recipe again.
 
 ## Changing the pipeline code
 

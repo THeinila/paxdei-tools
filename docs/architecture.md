@@ -1,6 +1,6 @@
 # Architecture
 
-Updated: 2026-12-03 · Toolkit 1.6.0 · Crafting Planner 1.5.2 · Gathering Optimizer 0.1.0
+Updated: 2026-12-18 · Toolkit 1.7.0 · Crafting Planner 1.6.0 · Gathering Optimizer 0.2.0
 
 The one page to read first. It describes what *is*. Decisions are in [docs/adr/](adr/),
 feature behaviour is in `docs/features/<slug>/spec.md`, and the capacity arithmetic is in
