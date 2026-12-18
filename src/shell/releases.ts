@@ -27,6 +27,51 @@ export interface Release {
 /** Newest release first. */
 export const releases: Release[] = [
   {
+    version: "1.7.0",
+    date: "2026-12-18",
+    title: "Jewellery, salvage and Yule",
+    sections: [
+      {
+        tool: "Crafting Planner",
+        changes: [
+          {
+            kind: "new",
+            text: "The new jewellery is in: bracers, rings, earrings, necklaces, circlets and tiaras, broken down to every cut gem, setting and clasp.",
+          },
+          {
+            kind: "new",
+            text: "Got scraps? Ingots, charcoal, rawhide, boiled leather and coarse cloth can now be planned from salvage. Pick the scrap recipe as the alternative path for that material.",
+          },
+          {
+            kind: "new",
+            text: "Yule masks, crowns, trees and parcels are in too, along with more Pilgrim's gear, horseshoes, and props like the Open Fire and Watering Trough.",
+          },
+          {
+            kind: "improved",
+            text: "Recipes match the current game. Many armour pieces and staves now need jewellery parts, and Silver Ingots take more ore but less charcoal.",
+          },
+          {
+            kind: "improved",
+            text: "Some older jewellery can no longer be crafted in the game, so on a saved list it now shows as something to gather. A few pieces, like Oakwarden's Tiara, have a new craftable version with the same name: search for it and add it again.",
+          },
+        ],
+      },
+      {
+        tool: "Gathering Optimizer",
+        changes: [
+          {
+            kind: "new",
+            text: "Have a damage buff? Enter it as a damage multiplier. It counts for your first hit on a node, as the buff has a cooldown.",
+          },
+          {
+            kind: "improved",
+            text: "Skill and buffs are now one field: type your effective level, with all your level buffs included. What you saved before carries over.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: "1.6.0",
     date: "2026-12-03",
     title: "A new tool: the Gathering Optimizer",
