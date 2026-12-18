@@ -151,3 +151,4 @@ covers the mechanism, and the list's contents may change with the game.
 - 2026-11-03 — implemented: every AC has a passing test (trace 188/188, adoption Phase 6)
 - 2026-12-18 — DAT-15 added and DAT-7 narrowed to match, at the maintainer's request: upstream
   dropped the recipes of 45 old jewellery items but still lists them in the market catalogue
+- 2026-12-18 — DAT-15 and DAT-7 approved and implemented
