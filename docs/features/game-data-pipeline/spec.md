@@ -1,5 +1,5 @@
 # Game data pipeline
-Key: DAT · Status: Implemented · Owner: — · Updated: 2026-11-03
+Key: DAT · Status: Implemented · Owner: — · Updated: 2026-12-18
 
 ## Story
 As a maintainer, I want one command that rebuilds the dataset and icons from upstream with our
@@ -74,7 +74,7 @@ a recipe entry. Its rarity is "uncommon" or "rare" when its own recipe output sa
 null otherwise.
 
 ### DAT-7: Market items extend the catalogue
-Given a market catalogue item that isn't in any recipe,
+Given a market catalogue item that isn't in any recipe, and isn't left out by DAT-15,
 When the dataset is built,
 Then it is added as a raw item, with its English name (the ID when there is none), icon path
 and stack size, and no category, tier or rarity.
@@ -127,6 +127,13 @@ Then `public/icons/` holds only icon files. The download configuration, which li
 build paths, is written outside it and deleted afterwards, and a leftover `_curl.cfg` from
 older runs is removed.
 
+### DAT-15: Worn gear that can't be crafted is left out
+Given a market catalogue item whose ID starts with `wearable_` and that isn't in any recipe,
+When the dataset is built,
+Then it isn't added to the dataset, and it is listed under "uncraftable gear left out" in the
+summary. Worn gear can't be gathered, so it would only show as a false raw material. Gear that
+a recipe makes or uses is kept.
+
 ## Non-functional requirements
 
 ### DAT-N1: Refactoring the pipeline doesn't change its output
@@ -142,3 +149,5 @@ covers the mechanism, and the list's contents may change with the game.
 - 2026-11-03 — approved
 - 2026-11-03 — Context updated for the Phase 5 extraction and `check:dataset` (no AC change)
 - 2026-11-03 — implemented: every AC has a passing test (trace 188/188, adoption Phase 6)
+- 2026-12-18 — DAT-15 added and DAT-7 narrowed to match, at the maintainer's request: upstream
+  dropped the recipes of 45 old jewellery items but still lists them in the market catalogue

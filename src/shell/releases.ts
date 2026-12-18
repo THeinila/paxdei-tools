@@ -52,7 +52,7 @@ export const releases: Release[] = [
           },
           {
             kind: "improved",
-            text: "Some older jewellery can no longer be crafted in the game, so on a saved list it now shows as something to gather. A few pieces, like Oakwarden's Tiara, have a new craftable version with the same name: search for it and add it again.",
+            text: "Older jewellery that can no longer be crafted in the game is gone from the planner. If a saved list shows a code-like name, it was one of those pieces and you can remove it. Some, like Oakwarden's Tiara, have a new craftable version: search for it and add it again.",
           },
         ],
       },

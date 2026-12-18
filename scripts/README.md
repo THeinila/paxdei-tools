@@ -63,7 +63,9 @@ Applied per output item, in this order:
   Sapwood vs Heartwood).
 
 Market catalog items that never appear in the recipe graph are added as raw
-materials so the item search covers the full catalog.
+materials so the item search covers the full catalog. The exception is worn gear
+(`wearable_*`): it can't be gathered, so when no recipe makes or uses it, it is left out.
+It comes back by itself if upstream gives it a recipe again.
 
 ## Changing the pipeline code
 
